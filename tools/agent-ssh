@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+repo_root="$(CDPATH= cd -- "$script_dir/.." && pwd)"
+
+if [ -f "$repo_root/.env" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$repo_root/.env"
+  set +a
+fi
+
+host="${CORE_ELEC_HOST:-root@${COREELEC_IP:-coreelec.local}}"
+
+if [ "$#" -eq 0 ]; then
+  exec ssh "$host"
+fi
+
+exec ssh "$host" "export PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin; $*"

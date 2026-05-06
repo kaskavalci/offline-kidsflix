@@ -1,0 +1,15 @@
+[Unit]
+Description=QR scan to play with parental controls
+After=network-online.target scan-grab-holder.service
+Requires=scan-grab-holder.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+WorkingDirectory=/storage/.config/scan-to-play
+ExecStart=/opt/bin/node /storage/.config/scan-to-play/scan-to-play.js --manifest /storage/.config/scan-to-play/manifest.json --state /storage/.config/scan-to-play/state.json --config /storage/.config/scan-to-play/config.json --kodi-url http://127.0.0.1:8080/jsonrpc --http-host 0.0.0.0 --http-port 8099 --scanner-socket /run/scan-to-play/scanner.sock both
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

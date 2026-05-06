@@ -1,0 +1,18 @@
+[Unit]
+Description=USB HID scanner reader (libusb) for scan-to-play Unix socket
+# BindsTo=dev-input-by… was omitted on this box (systemd .device start timed out).
+After=local-fs.target
+Before=kodi.service
+
+[Service]
+Type=simple
+Environment=PATH=/opt/bin:/opt/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+Environment=LD_LIBRARY_PATH=/opt/lib
+UnsetEnvironment=NOTIFY_SOCKET
+RuntimeDirectory=scan-to-play
+ExecStart=/storage/.config/scan-to-play/usb-hid-scan-grab --listen /run/scan-to-play/scanner.sock --vid 0x0218 --pid 0x0210 --ep 0x83
+Restart=on-failure
+RestartSec=0.2
+
+[Install]
+WantedBy=multi-user.target

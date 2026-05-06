@@ -1,0 +1,1 @@
+Vendored **`libusb.h`** (LGPL-2.1+) from [libusb](https://github.com/libusb/libusb) tag **v1.0.27** for compiling **`usb-grabber/src/usb-hid-scan-grab.c`** on CoreELEC hosts that lack `/usr/include/libusb-1.0`. Link against Entware **`libusb-1.0`** (`opkg install libusb-1.0`, `-L/opt/lib`). Full steps: **`usb-grabber/README.md`**.

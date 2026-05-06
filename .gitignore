@@ -1,0 +1,11 @@
+tools/.venv/
+out/*
+.DS_Store
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.env
+.env.local
+.env.*.local
