@@ -43,17 +43,20 @@ Delete it to reset the daily counter during **local** testing.
 
 ## Files on disk (appliance)
 
-The daemon uses three JSON roles:
+The deployment directory on the box (default `/storage/.config/scan-to-play`) contains the application code, web assets, and data files:
 
-| File | Owner | Purpose |
-| ---- | ----- | ------- |
+| File / Directory | Owner | Purpose |
+| ---------------- | ----- | ------- |
+| `scan-to-play.js` | git repo (`middleware/`) | Main daemon, HTTP server, and Kodi integration |
+| `admin-bootstrap.min.css` | git repo (`middleware/`) | Local Bootstrap styling for the admin panel (offline LAN) |
+| `icons/` | git repo (`middleware/icons/`) | PWA icons (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) served at `/admin/icons/*` |
 | `manifest.json` | your generator ([catalog-and-printables.md](catalog-and-printables.md)) | Catalog: `id`, `title`, `kodiPath`, `imagePath` |
 | `config.json` | admin web UI / API | `enabled`, `dailyLimit`, `weekdayLimits`, `bonusPlays`, `items[id].disabled`, `playWindows`, … Auto-seeded on first run |
 | `state.json` | daemon | `{ days: { "YYYY-MM-DD": { plays: [...] } } }`; pruned to last 7 days on write |
 
 `config.json` and `state.json` are **re-read on every scan**; UI edits apply on the next scan without restart. Writes are atomic (`*.tmp` + rename).
 
-**Do not `scp` over `config.json` from the repo** after you have tuned the box — you will wipe parent settings.
+**Do not `scp` over `config.json` from the repo** after you have tuned the box — you will wipe parent settings. Use `tools/deploy-middleware` to update code and assets safely without overwriting configuration.
 
 ## Files on the appliance that may not live in git
 
@@ -106,14 +109,35 @@ Inspect package names if your feed differs:
 tools/agent-ssh 'opkg list-installed | grep -E "openssl|libopenssl|node"'
 ```
 
-## Copy app files to the box
+## Fast deployment (`tools/deploy-middleware`)
+
+To deploy or update middleware code, Bootstrap CSS, and PWA icons in one step without disturbing `config.json` or `state.json`:
 
 ```sh
-tools/agent-ssh 'mkdir -p /storage/.config/scan-to-play'
+tools/deploy-middleware
+```
+
+This helper:
+1. Sources `.env` (reads `CORE_ELEC_HOST` or `COREELEC_IP`).
+2. Creates `/storage/.config/scan-to-play/icons` on the appliance if missing.
+3. Copies `middleware/scan-to-play.js`, `middleware/admin-bootstrap.min.css`, and `middleware/icons/*`.
+4. Makes `scan-to-play.js` executable (`chmod +x`).
+5. Restarts `scan-to-play.service` on the appliance and verifies health via `http://127.0.0.1:8099/health`.
+
+Flags:
+- `--dry-run` — display planned scp commands and service restart without executing them.
+- `--no-restart` — copy files without restarting the service.
+
+## Copy app files to the box (manual)
+
+```sh
+tools/agent-ssh 'mkdir -p /storage/.config/scan-to-play/icons'
 ```
 
 ```sh
 scp middleware/scan-to-play.js root@${COREELEC_IP}:/storage/.config/scan-to-play/scan-to-play.js
+scp middleware/admin-bootstrap.min.css root@${COREELEC_IP}:/storage/.config/scan-to-play/admin-bootstrap.min.css
+scp middleware/icons/* root@${COREELEC_IP}:/storage/.config/scan-to-play/icons/
 scp out/manifest.json root@${COREELEC_IP}:/storage/.config/scan-to-play/manifest.json
 ```
 
@@ -187,6 +211,30 @@ Example LAN URL:
 ```text
 http://${COREELEC_IP}:8099/play/sesamstraat-s40e21-geluid
 ```
+
+## iPhone PWA / Home Screen Installation
+
+The admin panel is configured as a Progressive Web App (PWA) with high-resolution app icons, theme colors, and standalone window configuration. You can install it directly onto your phone's Home Screen for quick access without browser chrome or URL bars.
+
+Navigating to the root URL `http://${COREELEC_IP}:8099` automatically redirects to `/admin`.
+
+### iPhone (iOS Safari)
+
+1. Connect your iPhone to your home Wi-Fi network.
+2. Open Safari and navigate to `http://<coreelec-ip>:8099` (or `http://<coreelec-ip>:8099/admin`).
+3. Tap the **Share** button (the square with an arrow pointing upward) in the Safari toolbar.
+4. Scroll down in the share sheet and tap **Add to Home Screen**.
+5. You will see the **Kidsflix** icon and title pre-filled. Tap **Add** in the top right.
+6. Launch **Kidsflix** from your Home Screen. It opens in full-screen standalone mode with a native app feel and persistent dark theme.
+
+### Android (Google Chrome)
+
+1. Connect your Android device to your home Wi-Fi network.
+2. Open Chrome and navigate to `http://<coreelec-ip>:8099`.
+3. Tap the three-dot menu icon (⋮) in the top right.
+4. Tap **Add to Home screen** (or **Install app**).
+5. Confirm by tapping **Add** or **Install**.
+6. Launch Kidsflix directly from your app drawer or Home Screen as a standalone web app.
 
 ### Optional: `exclusive-keyboard-arm` (Node scanner path only)
 

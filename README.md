@@ -47,6 +47,7 @@ Optional but recommended:
 - **Bonus episodes** — grant one-off bonus plays without permanently raising the daily limit.
 - **Watch tracking and history** — tracks today’s usage and keeps recent day history for parent visibility.
 - **Admin panel** — browser-based controls for limits, item enable/disable, reset today, bonus grants, and recent activity ([`docs/admin-api.md`](docs/admin-api.md)).
+- **PWA & Home Screen app** — install the admin UI to an iOS or Android Home Screen with dedicated icons, standalone windowing, and theme color for quick mobile management.
 
 ## Architecture
 
@@ -75,8 +76,8 @@ flowchart LR
 2. Verify connectivity: `tools/agent-ssh 'hostname && node -v'`.
 3. Configure Kodi: **[`docs/kodi-setup.md`](docs/kodi-setup.md)**.
 4. Build your catalog and printables: **[`docs/catalog-and-printables.md`](docs/catalog-and-printables.md)**.
-5. Deploy on CoreELEC: **[`docs/coreelec-deployment.md`](docs/coreelec-deployment.md)**.
-6. Tune limits in the admin UI: **[`docs/admin-api.md`](docs/admin-api.md)**.
+5. Deploy on CoreELEC: **[`docs/coreelec-deployment.md`](docs/coreelec-deployment.md)** (or run `tools/deploy-middleware` for fast updates).
+6. Tune limits in the admin UI: **[`docs/admin-api.md`](docs/admin-api.md)**. On mobile, navigate to `http://<box>:8099` (auto-redirects to `/admin`) and tap **Add to Home Screen** to install as a standalone PWA ([`docs/coreelec-deployment.md`](docs/coreelec-deployment.md#iphone-pwa--home-screen-installation)).
 
 For full environment setup, smoke checks, and skill usage details, see **[`docs/env-and-skill-setup.md`](docs/env-and-skill-setup.md)**.
 
@@ -86,9 +87,9 @@ Documentation lives under [`docs/`](docs/).
 
 | Path                           | Description                                                                      |
 | ------------------------------ | -------------------------------------------------------------------------------- |
-| [`middleware/`](middleware/)   | `scan-to-play.js` — daemon, embedded admin UI, Kodi integration                  |
+| [`middleware/`](middleware/)   | `scan-to-play.js` — daemon, embedded admin UI, PWA manifest and icons, Kodi integration |
 | [`usb-grabber/`](usb-grabber/) | `scan-grab` / `usb-hid-scan-grab` sources, quirk script, reference systemd units |
-| [`tools/`](tools/)             | Catalog generators, manifest merge, `agent-ssh` helper                           |
+| [`tools/`](tools/)             | Catalog generators, manifest merge, `agent-ssh` helper, `deploy-middleware` deployment script |
 | [`resources/`](resources/)     | Optional bundled media for limit-reached UI                                      |
 | [`docs/`](docs/)               | User and operator documentation                                                  |
 | `out/`                         | Local build output (gitignored): manifests, print bundles                        |
