@@ -1007,9 +1007,80 @@ function readAdminBootstrapCss() {
   return adminBootstrapCssMemo;
 }
 
+const PWA_MANIFEST = JSON.stringify({
+  name: 'Kidsflix',
+  short_name: 'Kidsflix',
+  start_url: '/admin',
+  scope: '/',
+  display: 'standalone',
+  orientation: 'portrait',
+  background_color: '#111827',
+  theme_color: '#111827',
+  icons: [
+    {
+      src: '/admin/icons/icon-192.png',
+      sizes: '192x192',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+    {
+      src: '/admin/icons/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+  ],
+}, null, 2);
+
+const ICONS_DIR = path.join(__dirname, 'icons');
+const ALLOWED_ICONS = new Set(['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']);
+const iconCache = new Map();
+
+function sendManifest(response) {
+  response.writeHead(200, {
+    'Content-Type': 'application/manifest+json; charset=utf-8',
+    'Cache-Control': 'public, max-age=86400',
+  });
+  response.end(PWA_MANIFEST);
+}
+
+function sendIcon(response, iconName) {
+  if (!ALLOWED_ICONS.has(iconName)) {
+    sendText(response, 404, 'Icon not found');
+    return;
+  }
+  let data = iconCache.get(iconName);
+  if (!data) {
+    const fullPath = path.join(ICONS_DIR, iconName);
+    try {
+      data = fs.readFileSync(fullPath);
+      iconCache.set(iconName, data);
+    } catch {
+      sendText(response, 404, 'Icon not found on disk');
+      return;
+    }
+  }
+  response.writeHead(200, {
+    'Content-Type': 'image/png',
+    'Cache-Control': 'public, max-age=86400',
+  });
+  response.end(data);
+}
+
 async function handleAdminRequest(args, request, response, url) {
   const route = url.pathname;
   const method = request.method;
+
+  if (method === 'GET' && route === '/admin/manifest.webmanifest') {
+    sendManifest(response);
+    return;
+  }
+
+  if (method === 'GET' && route.startsWith('/admin/icons/')) {
+    const iconName = path.basename(route);
+    sendIcon(response, iconName);
+    return;
+  }
 
   if (method === 'GET' && route === '/admin/vendor/bootstrap.min.css') {
     const css = readAdminBootstrapCss();
@@ -2171,6 +2242,17 @@ const ADMIN_HTML = `<!doctype html>
 function listenOnHttp(args) {
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+
+    if (request.method === 'GET' && url.pathname === '/') {
+      response.writeHead(302, { Location: '/admin' });
+      response.end();
+      return;
+    }
+
+    if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') {
+      sendManifest(response);
+      return;
+    }
 
     if (request.method === 'GET' && url.pathname === '/health') {
       sendText(response, 200, 'ok');
