@@ -81,4 +81,17 @@ test('PWA routes: redirect, manifest, and icons', async (t) => {
     const res = await fetch(`http://127.0.0.1:${port}/admin/icons/unknown.png`);
     assert.equal(res.status, 404);
   });
+
+  await t.test('GET /admin includes iOS PWA meta tags and links', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/admin`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest" \/>/);
+    assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes" \/>/);
+    assert.match(html, /<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" \/>/);
+    assert.match(html, /<meta name="apple-mobile-web-app-title" content="Kidsflix" \/>/);
+    assert.match(html, /<meta name="theme-color" content="#111827" \/>/);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/admin\/icons\/apple-touch-icon\.png" \/>/);
+  });
 });
+

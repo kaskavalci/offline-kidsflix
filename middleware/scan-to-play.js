@@ -1213,6 +1213,13 @@ const ADMIN_HTML = `<!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Offline Kidsflix Admin</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Kidsflix" />
+<meta name="theme-color" content="#111827" />
+<link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='0.9em' font-size='56'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/admin/vendor/bootstrap.min.css" />
 <script>
