@@ -1418,7 +1418,7 @@ const ADMIN_HTML = `<!doctype html>
       .trim()
       .replace(/\u200e|\u200f/g, '')
       .replace(/\s*:\s*/g, ':');
-    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t);
+    var m = /^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}))?$/.exec(t);
     if (!m) return null;
     var h = Number(m[1]);
     var mi = Number(m[2]);
@@ -1463,7 +1463,7 @@ const ADMIN_HTML = `<!doctype html>
       .trim()
       .replace(/\u200e|\u200f/g, '')
       .replace(/\s*:\s*/g, ':');
-    var m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(t);
+    var m = /^([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?$/.exec(t);
     if (!m) return '';
     var h = Number(m[1]);
     var mi = Number(m[2]);
@@ -1480,28 +1480,47 @@ const ADMIN_HTML = `<!doctype html>
       var s = rows[i].querySelector('.pw-start');
       var e = rows[i].querySelector('.pw-end');
       if (!s || !e) continue;
-      var ns = normalizeCollectedTime(s.value);
-      var ne = normalizeCollectedTime(e.value);
-      if (!ns || !ne) continue;
+      var rawS = String(s.value || '').trim();
+      var rawE = String(e.value || '').trim();
+      if (!rawS && !rawE) continue;
+      var ns = normalizeCollectedTime(rawS);
+      var ne = normalizeCollectedTime(rawE);
+      if (!ns || !ne) {
+        return { slots: out, error: 'Use valid HH:MM times in all non-empty windows.' };
+      }
       out.push({ start: ns, end: ne });
     }
-    return out;
+    return { slots: out, error: '' };
   }
 
   function syncAllFromDom() {
     if (!pwGrid) return;
     pwDraft.enabled = $('pwEnabled').checked;
+    var err = '';
     if (!pwPerDayMode) {
       var h1 = pwGrid.querySelector('.pw-slot-list[data-pw-group="weekday"]');
       var h2 = pwGrid.querySelector('.pw-slot-list[data-pw-group="weekend"]');
-      if (h1) pwDraft.weekday = collectSlots(h1);
-      if (h2) pwDraft.weekend = collectSlots(h2);
+      if (h1) {
+        var weekdayRes = collectSlots(h1);
+        pwDraft.weekday = weekdayRes.slots;
+        if (!err && weekdayRes.error) err = 'Weekdays: ' + weekdayRes.error;
+      }
+      if (h2) {
+        var weekendRes = collectSlots(h2);
+        pwDraft.weekend = weekendRes.slots;
+        if (!err && weekendRes.error) err = 'Weekends: ' + weekendRes.error;
+      }
     } else {
       for (var d = 0; d < 7; d++) {
         var h = pwGrid.querySelector('.pw-slot-list[data-pw-dow="' + d + '"]');
-        if (h) pwDraft.overrides[d] = collectSlots(h);
+        if (h) {
+          var dayRes = collectSlots(h);
+          pwDraft.overrides[d] = dayRes.slots;
+          if (!err && dayRes.error) err = WEEKDAYS[d] + ': ' + dayRes.error;
+        }
       }
     }
+    return err;
   }
 
   function buildSlotRow(start, end) {
@@ -1545,6 +1564,7 @@ const ADMIN_HTML = `<!doctype html>
     var slots = pwDraft[groupKey] || [];
     var wrap = document.createElement('details');
     wrap.className = 'weekday-tile';
+    wrap.dataset.pwGroupTile = groupKey;
     var sum = document.createElement('summary');
     sum.className = 'weekday-summary';
     sum.innerHTML =
@@ -1586,6 +1606,7 @@ const ADMIN_HTML = `<!doctype html>
     var summarySlots = isPreset ? preset : ovr;
     var wrap = document.createElement('details');
     wrap.className = 'weekday-tile';
+    wrap.dataset.pwDowTile = String(d);
     var sum = document.createElement('summary');
     sum.className = 'weekday-summary';
     var presetLabel = d === 0 || d === 6 ? 'weekend' : 'weekday';
@@ -1647,6 +1668,11 @@ const ADMIN_HTML = `<!doctype html>
       pwGrid.appendChild(buildGroupTile('weekday', 'Weekdays'));
       pwGrid.appendChild(buildGroupTile('weekend', 'Weekends'));
     }
+  }
+
+  function openPwTile(selector) {
+    var tile = pwGrid && pwGrid.querySelector(selector);
+    if (tile) tile.open = true;
   }
 
   function renderPlayWindows() {
@@ -2033,6 +2059,7 @@ const ADMIN_HTML = `<!doctype html>
         if (pwDraft[gk].length >= 4) return;
         pwDraft[gk].push({ start: '06:00', end: '07:00' });
         renderPwGridInner();
+        openPwTile('.weekday-tile[data-pw-group-tile="' + gk + '"]');
         return;
       }
       var addDay = ev.target.closest && ev.target.closest('[data-pw-add-day]');
@@ -2045,6 +2072,7 @@ const ADMIN_HTML = `<!doctype html>
         if (!Array.isArray(arr) || arr.length >= 4) return;
         arr.push({ start: '06:00', end: '07:00' });
         renderPwGridInner();
+        openPwTile('.weekday-tile[data-pw-dow-tile="' + dAdd + '"]');
         return;
       }
       var editDay = ev.target.closest && ev.target.closest('[data-pw-edit-day]');
@@ -2055,6 +2083,7 @@ const ADMIN_HTML = `<!doctype html>
         if (!Number.isFinite(dEd) || dEd < 0 || dEd > 6) return;
         pwDraft.overrides[dEd] = cloneSlots(presetSlotsForDow(dEd));
         renderPwGridInner();
+        openPwTile('.weekday-tile[data-pw-dow-tile="' + dEd + '"]');
         return;
       }
       var presetDay = ev.target.closest && ev.target.closest('[data-pw-preset-day]');
@@ -2065,6 +2094,7 @@ const ADMIN_HTML = `<!doctype html>
         if (!Number.isFinite(dPr) || dPr < 0 || dPr > 6) return;
         pwDraft.overrides[dPr] = null;
         renderPwGridInner();
+        openPwTile('.weekday-tile[data-pw-dow-tile="' + dPr + '"]');
         return;
       }
       var rm = ev.target.closest && ev.target.closest('[data-pw-remove]');
@@ -2092,9 +2122,13 @@ const ADMIN_HTML = `<!doctype html>
 
   if ($('savePlayWindows')) {
     $('savePlayWindows').addEventListener('click', function () {
-      syncAllFromDom();
       pwDraft.enabled = $('pwEnabled').checked;
       pwPerDayMode = $('pwPerDay').checked;
+      var syncErr = syncAllFromDom();
+      if (syncErr) {
+        toast(syncErr, true);
+        return;
+      }
       var err = validatePwDraft();
       if (err) {
         toast(err, true);
