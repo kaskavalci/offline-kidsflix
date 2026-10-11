@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+
+script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+repo_root="$(CDPATH= cd -- "$script_dir/.." && pwd)"
+
+if [ -f "$repo_root/.env" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$repo_root/.env"
+  set +a
+fi
+
+host="${CORE_ELEC_HOST:-root@${COREELEC_IP:-coreelec.local}}"
+target_dir="/storage/.config/scan-to-play"
+
+dry_run=0
+restart_service=1
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=1 ;;
+    --no-restart) restart_service=0 ;;
+    -h|--help)
+      echo "Usage: tools/deploy-middleware [--dry-run] [--no-restart]"
+      echo "Deploy scan-to-play.js, CSS, and PWA icons to CoreELEC without touching config.json or state.json."
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [ "$dry_run" -eq 1 ]; then
+  echo "[DRY RUN] Deploying to $host:$target_dir"
+  echo "Would copy: middleware/scan-to-play.js -> $target_dir/scan-to-play.js"
+  echo "Would copy: middleware/admin-bootstrap.min.css -> $target_dir/admin-bootstrap.min.css"
+  echo "Would copy: middleware/icons -> $target_dir/icons"
+  if [ "$restart_service" -eq 1 ]; then
+    echo "Would restart scan-to-play service on $host"
+  fi
+  exit 0
+fi
+
+echo "Deploying middleware to $host:$target_dir..."
+"$repo_root/tools/agent-ssh" "mkdir -p '$target_dir/icons'"
+
+scp "$repo_root/middleware/scan-to-play.js" "$host:$target_dir/scan-to-play.js"
+scp "$repo_root/middleware/admin-bootstrap.min.css" "$host:$target_dir/admin-bootstrap.min.css"
+scp "$repo_root/middleware/icons/"* "$host:$target_dir/icons/"
+
+"$repo_root/tools/agent-ssh" "chmod +x '$target_dir/scan-to-play.js'"
+
+if [ "$restart_service" -eq 1 ]; then
+  echo "Restarting scan-to-play service..."
+  "$repo_root/tools/agent-ssh" "systemctl restart scan-to-play 2>/dev/null || true"
+  sleep 1
+  echo "Health check:"
+  "$repo_root/tools/agent-ssh" "curl -fsS http://127.0.0.1:8099/health && echo ' [OK]' || echo ' [Notice: Service not running or health check skipped]'"
+fi
+
+echo "Deployment complete."
