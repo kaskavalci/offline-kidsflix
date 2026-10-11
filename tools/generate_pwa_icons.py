@@ -6,7 +6,6 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_CANDIDATES = [
     REPO_ROOT / "resources" / "icon_modern_k.jpg",
-    Path("/Users/halil/.gemini/antigravity/brain/b2445b6c-a0a6-4610-a33e-fa91c7c5b750/icon_modern_k_1791666697263.jpg"),
 ]
 
 OUTPUT_DIR = REPO_ROOT / "middleware" / "icons"

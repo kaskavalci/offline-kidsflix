@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 
 def test_icons():
-    icons_dir = Path("middleware/icons")
+    icons_dir = Path(__file__).resolve().parent.parent / "middleware" / "icons"
     expected = {
         "apple-touch-icon.png": (180, 180),
         "icon-192.png": (192, 192),

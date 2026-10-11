@@ -1077,7 +1077,11 @@ async function handleAdminRequest(args, request, response, url) {
   }
 
   if (method === 'GET' && route.startsWith('/admin/icons/')) {
-    const iconName = path.basename(route);
+    const iconName = route.slice('/admin/icons/'.length);
+    if (iconName.includes('/')) {
+      sendText(response, 404, 'Icon not found');
+      return;
+    }
     sendIcon(response, iconName);
     return;
   }

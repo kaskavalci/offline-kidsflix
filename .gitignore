@@ -1,3 +1,4 @@
+tools/.venv
 tools/.venv/
 out/*
 .DS_Store
