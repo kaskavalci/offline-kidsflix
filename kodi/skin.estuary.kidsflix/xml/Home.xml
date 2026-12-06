@@ -4,13 +4,21 @@
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>
+		<control type="image">
+			<depth>DepthBackground</depth>
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<fadetime>600</fadetime>
+			<texture background="true">$INFO[Window(Home).Property(Kidsflix.BackgroundImage)]</texture>
+			<visible>!Player.HasMedia + !String.IsEmpty(Window(Home).Property(Kidsflix.BackgroundImage))</visible>
+		</control>
 		<control type="multiimage">
 			<depth>DepthBackground</depth>
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
 			<fadetime>600</fadetime>
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
-			<visible>!Player.HasMedia</visible>
+			<visible>!Player.HasMedia + String.IsEmpty(Window(Home).Property(Kidsflix.BackgroundImage))</visible>
 		</control>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>

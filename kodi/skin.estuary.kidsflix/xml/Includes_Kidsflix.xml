@@ -1,16 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<include name="KidsflixGlassPanel">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<texture border="26" colordiffuse="55FFFFFF">special://skin/extras/glass-panel.png</texture>
+		</control>
+		<control type="image">
+			<left>2</left>
+			<top>2</top>
+			<width>$PARAM[inner_w]</width>
+			<height>$PARAM[inner_h]</height>
+			<texture border="24" colordiffuse="$PARAM[glass_color]">special://skin/extras/glass-panel.png</texture>
+		</control>
+		<control type="image">
+			<left>2</left>
+			<top>2</top>
+			<width>$PARAM[inner_w]</width>
+			<height>$PARAM[inner_h]</height>
+			<texture border="24" colordiffuse="22FFFFFF">special://skin/extras/glass-panel.png</texture>
+		</control>
+		<control type="image">
+			<left>26</left>
+			<top>2</top>
+			<width>$PARAM[sheen_w]</width>
+			<height>2</height>
+			<texture colordiffuse="66FFFFFF">colors/white.png</texture>
+		</control>
+	</include>
+
 	<include name="KidsflixNavButton">
 		<control type="button" id="$PARAM[button_id]">
 			<width>$PARAM[width]</width>
-			<height>46</height>
+			<height>44</height>
 			<font>font13</font>
 			<align>center</align>
 			<aligny>center</aligny>
-			<textcolor>white</textcolor>
+			<textcolor>FF0F172A</textcolor>
 			<focusedcolor>white</focusedcolor>
-			<texturefocus border="10" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texturefocus>
-			<texturenofocus border="10" colordiffuse="881A2433">buttons/dialogbutton-nofo.png</texturenofocus>
+			<texturefocus border="18" colordiffuse="FF0284C7">special://skin/extras/glass-panel.png</texturefocus>
+			<texturenofocus border="18" colordiffuse="180F172A">special://skin/extras/glass-panel.png</texturenofocus>
 			<label>$PARAM[label]</label>
 			<onclick>$PARAM[onclick]</onclick>
 		</control>
@@ -25,7 +56,7 @@
 				<top>2</top>
 				<width>630</width>
 				<height>52</height>
-				<texture colordiffuse="550B111A">colors/grey.png</texture>
+				<texture border="18" colordiffuse="24FFFFFF">special://skin/extras/glass-panel.png</texture>
 			</control>
 			<control type="image">
 				<left>14</left>
@@ -43,7 +74,7 @@
 				<height>56</height>
 				<aligny>center</aligny>
 				<font>font13</font>
-				<textcolor>white</textcolor>
+				<textcolor>FF0F172A</textcolor>
 				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].ShortDay)]</label>
 			</control>
 			<control type="label">
@@ -53,7 +84,7 @@
 				<height>56</height>
 				<aligny>center</aligny>
 				<font>font12</font>
-				<textcolor>grey</textcolor>
+				<textcolor>FF334155</textcolor>
 				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].Outlook)]</label>
 			</control>
 			<control type="label">
@@ -64,7 +95,7 @@
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>font13</font>
-				<textcolor>white</textcolor>
+				<textcolor>FF0F172A</textcolor>
 				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].HighTemperature)] / $INFO[Window(weather).Property(Daily.$PARAM[day_idx].LowTemperature)]</label>
 			</control>
 		</control>
@@ -285,13 +316,13 @@
 			<width>1920</width>
 			<height>1080</height>
 
-			<!-- Dark dashboard backdrop -->
+			<!-- Subtle full-screen scrim so Bing background shows through -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<width>1920</width>
 				<height>1080</height>
-				<texture colordiffuse="CC0B111A">colors/black.png</texture>
+				<texture colordiffuse="180B111A">colors/black.png</texture>
 			</control>
 
 			<!-- Top Bar -->
@@ -300,44 +331,76 @@
 				<top>22</top>
 				<width>1820</width>
 				<height>64</height>
+				<control type="group">
+					<left>-18</left>
+					<top>0</top>
+					<width>1856</width>
+					<height>64</height>
+					<include content="KidsflixGlassPanel">
+						<param name="width" value="1856"/>
+						<param name="height" value="64"/>
+						<param name="inner_w" value="1852"/>
+						<param name="inner_h" value="60"/>
+						<param name="sheen_w" value="1804"/>
+						<param name="glass_color" value="40F1F5F9"/>
+					</include>
+				</control>
 				<control type="label">
 					<left>0</left>
 					<top>6</top>
-					<width>340</width>
+					<width>280</width>
 					<height>48</height>
 					<font>font30_title</font>
-					<textcolor>white</textcolor>
-					<label>Kodi / [COLOR FF12B2E7]Kidsflix[/COLOR]</label>
+					<textcolor>FF0F172A</textcolor>
+					<label>Kodi / [COLOR FF0369A1]Kidsflix[/COLOR]</label>
 				</control>
 				<control type="grouplist" id="9100">
-					<left>360</left>
-					<top>8</top>
-					<width>600</width>
-					<height>50</height>
+					<left>290</left>
+					<top>10</top>
+					<width>1340</width>
+					<height>46</height>
 					<orientation>horizontal</orientation>
 					<align>left</align>
 					<itemgap>10</itemgap>
 					<include content="KidsflixNavButton">
 						<param name="button_id" value="9101"/>
 						<param name="width" value="130"/>
+						<param name="label" value="Movies"/>
+						<param name="onclick" value="ActivateWindow(Videos,videodb://movies/titles/,return)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9102"/>
+						<param name="width" value="125"/>
+						<param name="label" value="Series"/>
+						<param name="onclick" value="ActivateWindow(Videos,videodb://tvshows/titles/,return)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9103"/>
+						<param name="width" value="115"/>
+						<param name="label" value="Radio"/>
+						<param name="onclick" value="ActivateWindow(favouritesbrowser)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9104"/>
+						<param name="width" value="125"/>
 						<param name="label" value="Videos"/>
 						<param name="onclick" value="ActivateWindow(Videos,root)"/>
 					</include>
 					<include content="KidsflixNavButton">
-						<param name="button_id" value="9102"/>
+						<param name="button_id" value="9105"/>
 						<param name="width" value="140"/>
 						<param name="label" value="Add-ons"/>
 						<param name="onclick" value="ActivateWindow(AddonBrowser)"/>
 					</include>
 					<include content="KidsflixNavButton">
-						<param name="button_id" value="9103"/>
+						<param name="button_id" value="9106"/>
 						<param name="width" value="140"/>
 						<param name="label" value="Settings"/>
 						<param name="onclick" value="ActivateWindow(Settings)"/>
 					</include>
 					<include content="KidsflixNavButton">
-						<param name="button_id" value="9104"/>
-						<param name="width" value="130"/>
+						<param name="button_id" value="9107"/>
+						<param name="width" value="120"/>
 						<param name="label" value="Power"/>
 						<param name="onclick" value="ActivateWindow(ShutdownMenu)"/>
 					</include>
@@ -350,7 +413,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>font_clock</font>
-					<textcolor>white</textcolor>
+					<textcolor>FF0F172A</textcolor>
 					<visible>!Window.IsVisible(extendedprogressdialog)</visible>
 					<label>$INFO[System.Time]</label>
 				</control>
@@ -362,20 +425,21 @@
 				<top>104</top>
 				<width>680</width>
 				<height>440</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>680</width>
-					<height>440</height>
-					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
-				</control>
+				<include content="KidsflixGlassPanel">
+					<param name="width" value="680"/>
+					<param name="height" value="440"/>
+					<param name="inner_w" value="676"/>
+					<param name="inner_h" value="436"/>
+					<param name="sheen_w" value="628"/>
+					<param name="glass_color" value="40F1F5F9"/>
+				</include>
 				<control type="label">
 					<left>26</left>
 					<top>18</top>
 					<width>400</width>
 					<height>34</height>
 					<font>font20_title</font>
-					<textcolor>grey</textcolor>
+					<textcolor>FF334155</textcolor>
 					<label>WEATHER</label>
 				</control>
 				<control type="label">
@@ -385,7 +449,7 @@
 					<height>34</height>
 					<align>right</align>
 					<font>font12</font>
-					<textcolor>blue</textcolor>
+					<textcolor>FF0369A1</textcolor>
 					<label>$INFO[Window(weather).Property(Location)]</label>
 				</control>
 				<control type="image">
@@ -404,7 +468,7 @@
 					<height>112</height>
 					<aligny>center</aligny>
 					<font>WeatherTemp</font>
-					<textcolor>white</textcolor>
+					<textcolor>FF0F172A</textcolor>
 					<label>$INFO[Weather.Temperature]</label>
 				</control>
 				<control type="label">
@@ -414,9 +478,9 @@
 					<height>88</height>
 					<aligny>center</aligny>
 					<font>font14</font>
-					<textcolor>white</textcolor>
+					<textcolor>FF0F172A</textcolor>
 					<wrapmultiline>true</wrapmultiline>
-					<label>$INFO[Weather.Conditions][CR][COLOR FFA0A0A0]Feels $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][/COLOR]</label>
+					<label>$INFO[Weather.Conditions][CR][COLOR FF334155]Feels $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][/COLOR]</label>
 				</control>
 				<control type="grouplist">
 					<left>25</left>
@@ -444,20 +508,21 @@
 				<top>104</top>
 				<width>1115</width>
 				<height>440</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1115</width>
-					<height>440</height>
-					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
-				</control>
+				<include content="KidsflixGlassPanel">
+					<param name="width" value="1115"/>
+					<param name="height" value="440"/>
+					<param name="inner_w" value="1111"/>
+					<param name="inner_h" value="436"/>
+					<param name="sheen_w" value="1063"/>
+					<param name="glass_color" value="40F1F5F9"/>
+				</include>
 				<control type="label">
 					<left>28</left>
 					<top>18</top>
 					<width>500</width>
 					<height>34</height>
 					<font>font20_title</font>
-					<textcolor>grey</textcolor>
+					<textcolor>FF334155</textcolor>
 					<label>EMHASS ENERGY</label>
 				</control>
 				<control type="label">
@@ -467,7 +532,7 @@
 					<height>34</height>
 					<align>right</align>
 					<font>font12</font>
-					<textcolor>red</textcolor>
+					<textcolor>FFB91C1C</textcolor>
 					<visible>String.IsEqual(Window(Home).Property(Kidsflix.HA.Offline),true)</visible>
 					<label>HA OFFLINE (CACHED)</label>
 				</control>
@@ -481,7 +546,7 @@
 					<control type="image">
 						<width>518</width>
 						<height>166</height>
-						<texture colordiffuse="660B111A">colors/grey.png</texture>
+						<texture border="18" colordiffuse="24FFFFFF">special://skin/extras/glass-panel.png</texture>
 					</control>
 					<control type="label">
 						<left>18</left>
@@ -489,7 +554,7 @@
 						<width>480</width>
 						<height>28</height>
 						<font>font12</font>
-						<textcolor>grey</textcolor>
+						<textcolor>FF334155</textcolor>
 						<label>LIVE POWER FLOW</label>
 					</control>
 					<control type="label">
@@ -498,7 +563,7 @@
 						<width>480</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>PV: [B]$INFO[Window(Home).Property(Kidsflix.HA.PvPower)][/B]</label>
 					</control>
 					<control type="label">
@@ -507,7 +572,7 @@
 						<width>480</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>House Load: [B]$INFO[Window(Home).Property(Kidsflix.HA.HouseLoad)][/B]</label>
 					</control>
 					<control type="label">
@@ -516,7 +581,7 @@
 						<width>480</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>blue</textcolor>
+						<textcolor>FF0369A1</textcolor>
 						<label>Grid: [B]$INFO[Window(Home).Property(Kidsflix.HA.GridPower)][/B]</label>
 					</control>
 				</control>
@@ -530,7 +595,7 @@
 					<control type="image">
 						<width>518</width>
 						<height>166</height>
-						<texture colordiffuse="660B111A">colors/grey.png</texture>
+						<texture border="18" colordiffuse="24FFFFFF">special://skin/extras/glass-panel.png</texture>
 					</control>
 					<control type="label">
 						<left>18</left>
@@ -538,7 +603,7 @@
 						<width>240</width>
 						<height>28</height>
 						<font>font12</font>
-						<textcolor>grey</textcolor>
+						<textcolor>FF334155</textcolor>
 						<label>BATTERY</label>
 					</control>
 					<control type="label">
@@ -547,7 +612,7 @@
 						<width>130</width>
 						<height>40</height>
 						<font>font25_title</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>$INFO[Window(Home).Property(Kidsflix.HA.BatterySoc)]</label>
 					</control>
 					<control type="progress">
@@ -555,8 +620,8 @@
 						<top>58</top>
 						<width>340</width>
 						<height>14</height>
-						<texturebg colordiffuse="33FFFFFF">colors/grey.png</texturebg>
-						<midtexture colordiffuse="FF12B2E7">colors/grey.png</midtexture>
+						<texturebg colordiffuse="330F172A">colors/grey.png</texturebg>
+						<midtexture colordiffuse="FF0284C7">colors/grey.png</midtexture>
 						<info>Window(Home).Property(Kidsflix.HA.BatterySocNum)</info>
 					</control>
 					<control type="label">
@@ -565,7 +630,7 @@
 						<width>480</width>
 						<height>32</height>
 						<font>font13</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>Power: $INFO[Window(Home).Property(Kidsflix.HA.BatteryPower)]</label>
 					</control>
 					<control type="label">
@@ -574,7 +639,7 @@
 						<width>480</width>
 						<height>32</height>
 						<font>font13</font>
-						<textcolor>blue</textcolor>
+						<textcolor>FF0369A1</textcolor>
 						<label>Plan: $INFO[Window(Home).Property(Kidsflix.HA.PlanStep)]</label>
 					</control>
 				</control>
@@ -588,7 +653,7 @@
 					<control type="image">
 						<width>518</width>
 						<height>166</height>
-						<texture colordiffuse="660B111A">colors/grey.png</texture>
+						<texture border="18" colordiffuse="24FFFFFF">special://skin/extras/glass-panel.png</texture>
 					</control>
 					<control type="label">
 						<left>18</left>
@@ -596,7 +661,7 @@
 						<width>480</width>
 						<height>28</height>
 						<font>font12</font>
-						<textcolor>grey</textcolor>
+						<textcolor>FF334155</textcolor>
 						<label>ELECTRICITY PRICE</label>
 					</control>
 					<control type="label">
@@ -605,7 +670,7 @@
 						<width>480</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>Load Cost: [B]$INFO[Window(Home).Property(Kidsflix.HA.Price)][/B]</label>
 					</control>
 					<control type="label">
@@ -614,7 +679,7 @@
 						<width>480</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>Price Rank: [B]$INFO[Window(Home).Property(Kidsflix.HA.PriceRank)][/B]</label>
 					</control>
 					<control type="label">
@@ -623,7 +688,7 @@
 						<width>488</width>
 						<height>34</height>
 						<font>font13</font>
-						<textcolor>blue</textcolor>
+						<textcolor>FF0369A1</textcolor>
 						<label>Next Low: [B]$INFO[Window(Home).Property(Kidsflix.HA.NextLowPrice)][/B]</label>
 					</control>
 				</control>
@@ -637,7 +702,7 @@
 					<control type="image">
 						<width>518</width>
 						<height>166</height>
-						<texture colordiffuse="660B111A">colors/grey.png</texture>
+						<texture border="18" colordiffuse="24FFFFFF">special://skin/extras/glass-panel.png</texture>
 					</control>
 					<control type="label">
 						<left>18</left>
@@ -645,7 +710,7 @@
 						<width>480</width>
 						<height>28</height>
 						<font>font12</font>
-						<textcolor>grey</textcolor>
+						<textcolor>FF334155</textcolor>
 						<label>TODAY</label>
 					</control>
 					<control type="label">
@@ -654,7 +719,7 @@
 						<width>484</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>Electricity: [B]$INFO[Window(Home).Property(Kidsflix.HA.NetProfit)][/B]</label>
 					</control>
 					<control type="label">
@@ -663,7 +728,7 @@
 						<width>484</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>white</textcolor>
+						<textcolor>FF0F172A</textcolor>
 						<label>Grid: [B]↓ $INFO[Window(Home).Property(Kidsflix.HA.ElecIn)] · ↑ $INFO[Window(Home).Property(Kidsflix.HA.ElecOut)][/B]</label>
 					</control>
 					<control type="label">
@@ -672,32 +737,26 @@
 						<width>484</width>
 						<height>34</height>
 						<font>font14</font>
-						<textcolor>blue</textcolor>
+						<textcolor>FF0369A1</textcolor>
 						<label>Gas Today: [B]$INFO[Window(Home).Property(Kidsflix.HA.GasToday)][/B]</label>
 					</control>
 				</control>
 			</control>
 
-			<!-- Lower Strip: Kidsflix Daily Limits -->
+			<!-- Lower Strip: Kidsflix Daily Limits (transparent over Bing background) -->
 			<control type="group">
 				<left>50</left>
 				<top>564</top>
 				<width>1820</width>
 				<height>446</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1820</width>
-					<height>446</height>
-					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
-				</control>
 				<control type="label">
 					<left>28</left>
 					<top>18</top>
 					<width>390</width>
 					<height>36</height>
 					<font>font20_title</font>
-					<textcolor>grey</textcolor>
+					<textcolor>white</textcolor>
+					<shadowcolor>DD000000</shadowcolor>
 					<label>KIDSFLIX DAILY LIMITS</label>
 				</control>
 				<control type="label">
@@ -706,7 +765,8 @@
 					<width>440</width>
 					<height>36</height>
 					<font>font14</font>
-					<textcolor>blue</textcolor>
+					<textcolor>FF38BDF8</textcolor>
+					<shadowcolor>DD000000</shadowcolor>
 					<visible>!String.IsEqual(Window(Home).Property(Kidsflix.LimitReached),true)</visible>
 					<label>$INFO[Window(Home).Property(Kidsflix.StatusText)]</label>
 				</control>
@@ -719,6 +779,7 @@
 					<aligny>center</aligny>
 					<font>font12</font>
 					<textcolor>red</textcolor>
+					<shadowcolor>DD000000</shadowcolor>
 					<visible>String.IsEqual(Window(Home).Property(Kidsflix.Offline),true)</visible>
 					<label>KIDSFLIX OFFLINE (CACHED)</label>
 				</control>
@@ -854,6 +915,20 @@
 					<visible>String.IsEqual(Window(Home).Property(Kidsflix.HasOverflow),true)</visible>
 					<label>+$INFO[Window(Home).Property(Kidsflix.OverflowCount)] more slots</label>
 				</control>
+			</control>
+
+			<!-- Bing Photo Caption -->
+			<control type="label">
+				<left>50</left>
+				<top>1026</top>
+				<width>1400</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>font12</font>
+				<textcolor>FFE2E8F0</textcolor>
+				<shadowcolor>DD000000</shadowcolor>
+				<visible>!String.IsEmpty(Window(Home).Property(Kidsflix.BackgroundCaption))</visible>
+				<label>$INFO[Window(Home).Property(Kidsflix.BackgroundCaption)]</label>
 			</control>
 		</control>
 	</include>

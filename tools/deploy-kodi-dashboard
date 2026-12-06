@@ -89,9 +89,8 @@ scp "$repo_root/kodi/service.kidsflix.status/resources/lib/"*.py "$host:$service
 echo "Cloning Estuary and overlaying skin.estuary.kidsflix..."
 "$repo_root/tools/agent-ssh" "rm -rf '$skin_target' && cp -a '$skin_src' '$skin_target' && mkdir -p '$skin_target/extras'"
 scp "$repo_root/kodi/skin.estuary.kidsflix/addon.xml" "$host:$skin_target/addon.xml"
-scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Home.xml" "$host:$skin_target/xml/Home.xml"
-scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Includes_Kidsflix.xml" "$host:$skin_target/xml/Includes_Kidsflix.xml"
-scp "$repo_root/kodi/skin.estuary.kidsflix/extras/nijntje-tv.png" "$host:$skin_target/extras/nijntje-tv.png"
+scp "$repo_root/kodi/skin.estuary.kidsflix/xml/"*.xml "$host:$skin_target/xml/"
+scp "$repo_root/kodi/skin.estuary.kidsflix/extras/"* "$host:$skin_target/extras/"
 "$repo_root/tools/agent-ssh" "if ! grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'; then awk '{ print; if (!inserted && index(\$0, \"<include file=\\\"Includes_Home.xml\\\"\")) { print \"\t<include file=\\\"Includes_Kidsflix.xml\\\" />\"; inserted=1 } }' '$skin_target/xml/Includes.xml' > '$skin_target/xml/Includes.xml.tmp' && mv '$skin_target/xml/Includes.xml.tmp' '$skin_target/xml/Includes.xml' || exit 1; fi && grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'"
 
 if [ "$restart_kodi" -eq 1 ]; then

@@ -87,9 +87,10 @@ Documentation lives under [`docs/`](docs/).
 
 | Path                           | Description                                                                      |
 | ------------------------------ | -------------------------------------------------------------------------------- |
+| [`kodi/`](kodi/)               | `service.kidsflix.status` & `skin.estuary.kidsflix` — Kodi dashboard, Bing daily background, radio play screen |
 | [`middleware/`](middleware/)   | `scan-to-play.js` — daemon, embedded admin UI, PWA manifest and icons, Kodi integration |
 | [`usb-grabber/`](usb-grabber/) | `scan-grab` / `usb-hid-scan-grab` sources, quirk script, reference systemd units |
-| [`tools/`](tools/)             | Catalog generators, manifest merge, `agent-ssh` helper, `deploy-middleware` deployment script |
+| [`tools/`](tools/)             | Catalog generators, manifest merge, `agent-ssh`, `deploy-middleware`, `deploy-kodi-dashboard` |
 | [`resources/`](resources/)     | Optional bundled media for limit-reached UI                                      |
 | [`docs/`](docs/)               | User and operator documentation                                                  |
 | `out/`                         | Local build output (gitignored): manifests, print bundles                        |

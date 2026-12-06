@@ -70,6 +70,17 @@ class TestSkinXml(unittest.TestCase):
         expanded_text = _expand_home_dashboard(inc_root)
 
         self.assertIn("<include>KidsflixHomeDashboard</include>", home_text)
+        self.assertIn("Window(Home).Property(Kidsflix.BackgroundImage)", home_text)
+        self.assertIn("special://skin/extras/glass-panel.png", expanded_text)
+        self.assertIn('colordiffuse="55FFFFFF"', expanded_text)
+        self.assertIn('colordiffuse="40F1F5F9"', expanded_text)
+        self.assertIn('colordiffuse="22FFFFFF"', expanded_text)
+        self.assertIn('colordiffuse="FF0284C7"', expanded_text)
+        self.assertIn("<textcolor>FF0F172A</textcolor>", expanded_text)
+        self.assertIn("ActivateWindow(Videos,videodb://movies/titles/,return)", expanded_text)
+        self.assertIn("ActivateWindow(Videos,videodb://tvshows/titles/,return)", expanded_text)
+        self.assertIn("ActivateWindow(favouritesbrowser)", expanded_text)
+        self.assertIn("Kidsflix.BackgroundCaption", expanded_text)
         for required in (
             "Weather.Temperature",
             "Weather.Conditions",
@@ -110,6 +121,15 @@ class TestSkinXml(unittest.TestCase):
         self.assertNotIn("Kidsflix.HA.PlannedProfit", expanded_text)
 
         self.assertIsNotNone(inc_root)
+
+    def test_music_visualisation_binds_bing_background(self):
+        vis_path = os.path.join(SKIN_DIR, "xml", "MusicVisualisation.xml")
+        ET.parse(vis_path)
+        with open(vis_path, encoding="utf-8") as fh:
+            vis_text = fh.read()
+        self.assertIn("Window(Home).Property(Kidsflix.BackgroundImage)", vis_text)
+        self.assertIn("Window(Home).Property(Kidsflix.BackgroundCaption)", vis_text)
+        self.assertIn("<include>ColoredBackgroundImages</include>", vis_text)
 
 
 if __name__ == "__main__":

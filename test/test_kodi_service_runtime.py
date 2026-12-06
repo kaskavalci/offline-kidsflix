@@ -77,7 +77,7 @@ class TestServiceRuntime(unittest.TestCase):
     def test_service_loop_publishes_initial_properties_and_player_trigger(self):
         service, props = self._load_service()
 
-        with tempfile.TemporaryDirectory() as clock_dir, patch.object(
+        with tempfile.TemporaryDirectory() as clock_dir, tempfile.TemporaryDirectory() as bg_dir, patch.object(
             service,
             "fetch_kidsflix_status",
             return_value={
@@ -101,8 +101,12 @@ class TestServiceRuntime(unittest.TestCase):
             service,
             "fetch_ha_states",
             return_value={"sensor.unit_load_cost": {"state": "0.21"}},
+        ), patch.object(
+            service,
+            "fetch_bing_background",
+            return_value=os.path.join(bg_dir, "bing_20261206.jpg"),
         ):
-            runner = service.KidsflixStatusService(clock_dir=clock_dir)
+            runner = service.KidsflixStatusService(clock_dir=clock_dir, bg_dir=bg_dir)
             runner.player.onPlayBackStopped()
             self.assertTrue(runner.refresh_event.is_set())
             runner.run()
@@ -111,6 +115,7 @@ class TestServiceRuntime(unittest.TestCase):
             self.assertEqual(props["Kidsflix.Slot.1.Thumb"], "nfs://x/a.grid.jpg")
             self.assertEqual(props["Kidsflix.HA.Price"], "€0.21/kWh")
             self.assertEqual(props["Kidsflix.HA.Offline"], "false")
+            self.assertEqual(props["Kidsflix.BackgroundImage"], os.path.join(bg_dir, "bing_20261206.jpg"))
             self.assertTrue(os.path.isfile(props["Kidsflix.ClockImage"]))
 
     def test_service_preserves_last_good_values_when_poller_fails(self):
@@ -141,6 +146,20 @@ class TestServiceRuntime(unittest.TestCase):
             runner.refresh_event.clear()
             getattr(runner.player, hook)()
             self.assertTrue(runner.refresh_event.is_set(), f"{hook} did not set refresh_event")
+
+    def test_service_bing_falls_back_to_cached_image_on_error(self):
+        service, props = self._load_service()
+
+        with tempfile.TemporaryDirectory() as bg_dir:
+            cached = os.path.join(bg_dir, "bing_20261205.jpg")
+            with open(cached, "wb") as fh:
+                fh.write(b"jpeg-bytes")
+
+            runner = service.KidsflixStatusService(bg_dir=bg_dir)
+            with patch.object(service, "fetch_bing_background", side_effect=OSError("offline")):
+                runner.refresh_bing()
+
+            self.assertEqual(props["Kidsflix.BackgroundImage"], cached)
 
 
 if __name__ == "__main__":
