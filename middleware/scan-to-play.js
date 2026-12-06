@@ -994,6 +994,62 @@ function buildStateView(args) {
   };
 }
 
+function deriveKodiThumbPath(play, manifestItem) {
+  const kodiPath = (manifestItem && manifestItem.kodiPath) || (play && play.kodiPath) || '';
+  const imagePath = (manifestItem && manifestItem.imagePath) || '';
+  if (!kodiPath || !imagePath) return '';
+  const lastSlash = kodiPath.lastIndexOf('/');
+  if (lastSlash < 0) return '';
+  const kodiDir = kodiPath.slice(0, lastSlash + 1);
+  const thumbName = path.posix.basename(String(imagePath).replace(/\\/g, '/'));
+  return thumbName ? `${kodiDir}${thumbName}` : '';
+}
+
+function buildKodiStatusView(args, now = new Date()) {
+  const manifest = loadManifest(args.manifest);
+  const config = loadConfig(args.config, manifest);
+  const rawState = loadState(args.state);
+  pruneState(rawState);
+
+  const date = formatLocalDateKey(now);
+  const todayPlays = rawState.days && rawState.days[date] ? rawState.days[date].plays : [];
+  const limit = effectiveLimitFor(config, now);
+  const used = todayPlays.length;
+  const bonusPlays = config.bonusPlays || 0;
+  const regularRemaining = Math.max(0, limit - used);
+  const totalRemaining = regularRemaining + bonusPlays;
+  const totalSlots = Math.max(limit, used) + bonusPlays;
+
+  const windowsEnforced = !!(config.playWindows && config.playWindows.enabled);
+  const windowsToday = windowsEnforced ? effectiveWindowsFor(config, now) || [] : [];
+  const inWindow = windowsEnforced ? isWithinPlayWindow(config, now) : true;
+
+  const plays = todayPlays.map((play) => {
+    const manifestItem = findItem(manifest, play.id);
+    return {
+      id: play.id,
+      title: play.title || (manifestItem && manifestItem.title) || play.id,
+      playedAt: play.playedAt || '',
+      thumbPath: deriveKodiThumbPath(play, manifestItem),
+    };
+  });
+
+  return {
+    date,
+    enabled: config.enabled,
+    limit,
+    used,
+    bonusPlays,
+    regularRemaining,
+    totalRemaining,
+    totalSlots,
+    windowsEnforced,
+    windowsToday,
+    inWindow,
+    plays,
+  };
+}
+
 const ADMIN_BOOTSTRAP_PATH = path.join(__dirname, 'admin-bootstrap.min.css');
 let adminBootstrapCssMemo;
 
@@ -2270,6 +2326,15 @@ function listenOnHttp(args) {
       return;
     }
 
+    if (request.method === 'GET' && url.pathname === '/api/kodi-status') {
+      try {
+        sendJson(response, 200, buildKodiStatusView(args));
+      } catch (error) {
+        sendJson(response, 500, { error: error.message });
+      }
+      return;
+    }
+
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
       handleAdminRequest(args, request, response, url).catch((error) => {
         console.error(error.stack || error.message);
@@ -2363,7 +2428,14 @@ async function main() {
   throw new Error(`Unknown command: ${args.command}`);
 }
 
-main().catch((error) => {
-  console.error(error.stack || error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.stack || error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  deriveKodiThumbPath,
+  buildKodiStatusView,
+};
