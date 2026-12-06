@@ -620,9 +620,9 @@
 					<control type="label">
 						<left>18</left>
 						<top>122</top>
-						<width>480</width>
+						<width>488</width>
 						<height>34</height>
-						<font>font14</font>
+						<font>font13</font>
 						<textcolor>blue</textcolor>
 						<label>Next Low: [B]$INFO[Window(Home).Property(Kidsflix.HA.NextLowPrice)][/B]</label>
 					</control>
@@ -650,18 +650,18 @@
 					</control>
 					<control type="label">
 						<left>18</left>
-						<top>50</top>
-						<width>484</width>
-						<height>56</height>
-						<font>font13</font>
+						<top>54</top>
+						<width>488</width>
+						<height>42</height>
+						<font>font12</font>
 						<textcolor>white</textcolor>
 						<wrapmultiline>true</wrapmultiline>
 						<label>Electricity: [B]↓ $INFO[Window(Home).Property(Kidsflix.HA.ElecIn)] · ↑ $INFO[Window(Home).Property(Kidsflix.HA.ElecOut)][/B] ($INFO[Window(Home).Property(Kidsflix.HA.NetProfit)])</label>
 					</control>
 					<control type="label">
 						<left>18</left>
-						<top>112</top>
-						<width>484</width>
+						<top>110</top>
+						<width>488</width>
 						<height>36</height>
 						<font>font14</font>
 						<textcolor>blue</textcolor>
