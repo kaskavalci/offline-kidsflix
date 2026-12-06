@@ -1,5 +1,7 @@
+from datetime import datetime
 import os
 import sys
+import tempfile
 import threading
 import time
 
@@ -10,6 +12,7 @@ LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", 
 if LIB_DIR not in sys.path:
     sys.path.insert(0, LIB_DIR)
 
+from clock_renderer import write_clock_png
 from formatter import format_ha_properties, format_kidsflix_properties
 from ha_config import load_ha_credentials
 from pollers import HA_ENTITY_IDS, fetch_ha_states, fetch_kidsflix_status
@@ -17,6 +20,13 @@ from pollers import HA_ENTITY_IDS, fetch_ha_states, fetch_kidsflix_status
 HOME_WINDOW_ID = 10000
 KIDSFLIX_POLL_INTERVAL = 15.0
 HA_POLL_INTERVAL = 30.0
+
+
+def _default_clock_dir() -> str:
+    kodi_temp = "/storage/.kodi/temp"
+    if os.path.isdir(kodi_temp):
+        return os.path.join(kodi_temp, "kidsflix_clock")
+    return os.path.join(tempfile.gettempdir(), "kidsflix_clock")
 
 
 def _publish_properties(window, props: dict) -> None:
@@ -40,13 +50,32 @@ class _PlayerWatcher(xbmc.Player):
 
 
 class KidsflixStatusService:
-    def __init__(self):
+    def __init__(self, clock_dir: str = None):
         self.window = xbmcgui.Window(HOME_WINDOW_ID)
         self.monitor = xbmc.Monitor()
         self.refresh_event = threading.Event()
         self.player = _PlayerWatcher(self.refresh_event)
         self.last_kidsflix = None
         self.last_ha = None
+        self.clock_dir = clock_dir or _default_clock_dir()
+
+    def refresh_clock(self, now_dt: datetime = None) -> None:
+        try:
+            current_dt = now_dt or datetime.now()
+            status = self.last_kidsflix or {}
+            windows = status.get("windowsToday") or []
+            enforced = bool(status.get("windowsEnforced", False))
+            in_window = bool(status.get("inWindow", True))
+            clock_path = write_clock_png(
+                output_dir=self.clock_dir,
+                now_dt=current_dt,
+                windows=windows,
+                enforced=enforced,
+                in_window=in_window,
+            )
+            self.window.setProperty("Kidsflix.ClockImage", clock_path)
+        except Exception as exc:
+            xbmc.log(f"[service.kidsflix.status] Clock render error: {exc}", xbmc.LOGWARNING)
 
     def refresh_kidsflix(self) -> None:
         try:
@@ -58,6 +87,7 @@ class KidsflixStatusService:
             _publish_properties(
                 self.window, format_kidsflix_properties(self.last_kidsflix, offline=True)
             )
+        self.refresh_clock()
 
     def refresh_ha(self) -> None:
         try:
@@ -72,12 +102,20 @@ class KidsflixStatusService:
     def run(self) -> None:
         next_kidsflix = 0.0
         next_ha = 0.0
+        last_clock_minute = None
         while True:
             now = time.monotonic()
             if self.refresh_event.is_set() or now >= next_kidsflix:
                 self.refresh_event.clear()
                 self.refresh_kidsflix()
                 next_kidsflix = time.monotonic() + KIDSFLIX_POLL_INTERVAL
+                last_clock_minute = datetime.now().strftime("%Y%m%d%H%M")
+            else:
+                current_dt = datetime.now()
+                minute_key = current_dt.strftime("%Y%m%d%H%M")
+                if minute_key != last_clock_minute:
+                    self.refresh_clock(current_dt)
+                    last_clock_minute = minute_key
             if now >= next_ha:
                 self.refresh_ha()
                 next_ha = time.monotonic() + HA_POLL_INTERVAL

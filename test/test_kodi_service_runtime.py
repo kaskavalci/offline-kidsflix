@@ -1,6 +1,7 @@
 import importlib
 import os
 import sys
+import tempfile
 import types
 import unittest
 from unittest.mock import patch
@@ -76,7 +77,7 @@ class TestServiceRuntime(unittest.TestCase):
     def test_service_loop_publishes_initial_properties_and_player_trigger(self):
         service, props = self._load_service()
 
-        with patch.object(
+        with tempfile.TemporaryDirectory() as clock_dir, patch.object(
             service,
             "fetch_kidsflix_status",
             return_value={
@@ -101,26 +102,29 @@ class TestServiceRuntime(unittest.TestCase):
             "fetch_ha_states",
             return_value={"sensor.unit_load_cost": {"state": "0.21"}},
         ):
-            runner = service.KidsflixStatusService()
+            runner = service.KidsflixStatusService(clock_dir=clock_dir)
             runner.player.onPlayBackStopped()
             self.assertTrue(runner.refresh_event.is_set())
             runner.run()
 
-        self.assertEqual(props["Kidsflix.Ready"], "true")
-        self.assertEqual(props["Kidsflix.Slot.1.Thumb"], "nfs://x/a.grid.jpg")
-        self.assertEqual(props["Kidsflix.HA.Price"], "€0.21/kWh")
-        self.assertEqual(props["Kidsflix.HA.Offline"], "false")
+            self.assertEqual(props["Kidsflix.Ready"], "true")
+            self.assertEqual(props["Kidsflix.Slot.1.Thumb"], "nfs://x/a.grid.jpg")
+            self.assertEqual(props["Kidsflix.HA.Price"], "€0.21/kWh")
+            self.assertEqual(props["Kidsflix.HA.Offline"], "false")
+            self.assertTrue(os.path.isfile(props["Kidsflix.ClockImage"]))
 
     def test_service_preserves_last_good_values_when_poller_fails(self):
         service, props = self._load_service()
 
-        runner = service.KidsflixStatusService()
-        runner.last_kidsflix = {"enabled": True, "limit": 2, "used": 0, "bonusPlays": 0, "plays": []}
-        with patch.object(service, "fetch_kidsflix_status", side_effect=OSError("conn refused")):
-            runner.refresh_kidsflix()
+        with tempfile.TemporaryDirectory() as clock_dir:
+            runner = service.KidsflixStatusService(clock_dir=clock_dir)
+            runner.last_kidsflix = {"enabled": True, "limit": 2, "used": 0, "bonusPlays": 0, "plays": []}
+            with patch.object(service, "fetch_kidsflix_status", side_effect=OSError("conn refused")):
+                runner.refresh_kidsflix()
 
-        self.assertEqual(props["Kidsflix.Offline"], "true")
-        self.assertEqual(props["Kidsflix.Limit"], "2")
+            self.assertEqual(props["Kidsflix.Offline"], "true")
+            self.assertEqual(props["Kidsflix.Limit"], "2")
+            self.assertTrue(os.path.isfile(props["Kidsflix.ClockImage"]))
 
     def test_service_handles_missing_ha_credentials_and_all_player_events(self):
         service, props = self._load_service()

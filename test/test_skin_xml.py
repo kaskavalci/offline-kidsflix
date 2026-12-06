@@ -86,7 +86,7 @@ class TestSkinXml(unittest.TestCase):
             "Kidsflix.HA.GasToday",
             "Kidsflix.HA.PvPower",
             "Kidsflix.StatusText",
-            "Kidsflix.WindowText",
+            "Kidsflix.ClockImage",
             "Kidsflix.LimitReached",
             "Kidsflix.Slot.1.Thumb",
             "Kidsflix.Slot.8.State",
@@ -98,10 +98,12 @@ class TestSkinXml(unittest.TestCase):
             "fallback=\"resource://resource.images.weathericons.default/na.png\"",
             "!String.IsEmpty(Window(weather).Property(Current.OutlookIcon))",
             "!String.IsEmpty(Window(weather).Property(Daily.1.OutlookIcon))",
-            "<width>1766</width>",
+            "<width>1408</width>",
             "icons/infodialogs/play.png",
         ):
             self.assertIn(required, expanded_text)
+
+        self.assertNotIn("Kidsflix.WindowText", expanded_text)
 
         self.assertNotIn("Kidsflix.Slot.1.Title", expanded_text)
         self.assertNotIn("Kidsflix.HA.Tariff", expanded_text)
