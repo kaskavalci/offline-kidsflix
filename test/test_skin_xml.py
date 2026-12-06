@@ -71,6 +71,8 @@ class TestSkinXml(unittest.TestCase):
 
         self.assertIn("<include>KidsflixHomeDashboard</include>", home_text)
         self.assertIn("Window(Home).Property(Kidsflix.BackgroundImage)", home_text)
+        self.assertIn("!Player.HasVideo", home_text)
+        self.assertNotIn("!Player.HasMedia", home_text)
         self.assertIn("special://skin/extras/glass-panel.png", expanded_text)
         self.assertIn('colordiffuse="55FFFFFF"', expanded_text)
         self.assertIn('colordiffuse="40F1F5F9"', expanded_text)
