@@ -33,6 +33,14 @@ def _format_watts(watts: Optional[float], signed: bool = False) -> str:
     return "0 W"
 
 
+def _format_kwh(kwh: Optional[float]) -> str:
+    if kwh is None:
+        return "--"
+    if abs(kwh) >= 1.0:
+        return f"{kwh:.1f} kWh"
+    return f"{kwh:.2f} kWh"
+
+
 def _format_eur(val: Optional[float], signed: bool = True) -> str:
     if val is None:
         return "--"
@@ -132,15 +140,40 @@ def _format_price_rank_forecast(
         return rank_until, f"Best {best_dt.strftime('%H:%M')} (€{best_price:.2f})"
 
     low_end_idx = low_start_idx
-    while low_end_idx + 1 < len(points) and ranks[low_end_idx + 1] == "low":
-        low_end_idx += 1
+    while low_end_idx + 1 < len(points):
+        if ranks[low_end_idx + 1] == "low":
+            low_end_idx += 1
+            continue
+        # Bridge a brief <=2-slot (30 min) mid-price blip when low resumes right after
+        if (
+            low_end_idx + 2 < len(points)
+            and ranks[low_end_idx + 1] != "high"
+            and ranks[low_end_idx + 2] == "low"
+        ):
+            low_end_idx += 2
+            continue
+        if (
+            low_end_idx + 3 < len(points)
+            and ranks[low_end_idx + 1] != "high"
+            and ranks[low_end_idx + 2] != "high"
+            and ranks[low_end_idx + 3] == "low"
+        ):
+            low_end_idx += 3
+            continue
+        break
 
     start_hhmm = points[low_start_idx][0].strftime("%H:%M")
-    min_low_price = min(points[i][1] for i in range(low_start_idx, low_end_idx + 1))
+    min_low_price = min(
+        points[i][1] for i in range(low_start_idx, low_end_idx + 1) if ranks[i] == "low"
+    )
     if low_end_idx + 1 < len(points):
         end_hhmm = points[low_end_idx + 1][0].strftime("%H:%M")
         return rank_until, f"{start_hhmm}–{end_hhmm} (€{min_low_price:.2f})"
-    return rank_until, f"From {start_hhmm} (€{min_low_price:.2f})"
+    step = points[1][0] - points[0][0]
+    if step <= timedelta(0):
+        step = timedelta(minutes=15)
+    horizon_end_hhmm = (points[low_end_idx][0] + step).strftime("%H:%M")
+    return rank_until, f"{start_hhmm}–{horizon_end_hhmm}+ (€{min_low_price:.2f})"
 
 
 def _format_windows(status: dict) -> str:
@@ -269,6 +302,8 @@ def format_ha_properties(states: Optional[Dict[str, dict]], offline: bool = Fals
             "Kidsflix.HA.BatteryPower": "--",
             "Kidsflix.HA.PlanStep": "--",
             "Kidsflix.HA.NetProfit": "--",
+            "Kidsflix.HA.ElecIn": "--",
+            "Kidsflix.HA.ElecOut": "--",
             "Kidsflix.HA.GasToday": "--",
             "Kidsflix.HA.PvPower": "--",
             "Kidsflix.HA.HouseLoad": "--",
@@ -290,6 +325,8 @@ def format_ha_properties(states: Optional[Dict[str, dict]], offline: bool = Fals
     batt_w = _parse_float(raw("sensor.sigen_0_plant_battery_power"))
     plan_step = raw("sensor.emhass_plan_active_step")
     net_profit = _parse_float(raw("sensor.emhass_net_electricity_profit_today"))
+    elec_in = _parse_float(raw("sensor.zonneplan_electricity_consumption_today"))
+    elec_out = _parse_float(raw("sensor.zonneplan_electricity_returned_today"))
     gas_m3 = _parse_float(raw("sensor.gas_today"))
     gas_cost = _parse_float(raw("sensor.zonneplan_gas_delivery_costs_today"))
     grid_w = _parse_float(raw("sensor.electricity_meter_power_net"))
@@ -333,6 +370,8 @@ def format_ha_properties(states: Optional[Dict[str, dict]], offline: bool = Fals
         "Kidsflix.HA.BatteryPower": batt_text,
         "Kidsflix.HA.PlanStep": plan_step or "--",
         "Kidsflix.HA.NetProfit": _format_eur(net_profit, signed=True),
+        "Kidsflix.HA.ElecIn": _format_kwh(elec_in),
+        "Kidsflix.HA.ElecOut": _format_kwh(elec_out),
         "Kidsflix.HA.GasToday": gas_today,
         "Kidsflix.HA.PvPower": _format_watts(pv_w, signed=False),
         "Kidsflix.HA.HouseLoad": _format_watts(load_w, signed=False),

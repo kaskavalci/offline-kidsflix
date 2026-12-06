@@ -9,6 +9,8 @@ HA_ENTITY_IDS = (
     "sensor.sigen_0_plant_battery_power",
     "sensor.emhass_plan_active_step",
     "sensor.emhass_net_electricity_profit_today",
+    "sensor.zonneplan_electricity_consumption_today",
+    "sensor.zonneplan_electricity_returned_today",
     "sensor.gas_today",
     "sensor.zonneplan_gas_delivery_costs_today",
     "sensor.electricity_meter_power_net",
