@@ -52,6 +52,8 @@ class TestFormatter(unittest.TestCase):
         self.assertEqual(props["Kidsflix.Ready"], "true")
         self.assertEqual(props["Kidsflix.Offline"], "false")
         self.assertEqual(props["Kidsflix.Remaining"], "2")
+        self.assertEqual(props["Kidsflix.LimitReached"], "false")
+        self.assertEqual(props["Kidsflix.DisplaySlots"], "4")
         self.assertEqual(props["Kidsflix.OverflowCount"], "0")
         self.assertEqual(props["Kidsflix.HasOverflow"], "false")
         self.assertEqual(props["Kidsflix.StatusText"], "2 of 4 plays left · +1 Bonus")
@@ -93,14 +95,24 @@ class TestFormatter(unittest.TestCase):
 
     def test_format_ha_properties_formats_units_and_handles_unavailable(self):
         states = {
-            "sensor.unit_load_cost": {"state": "0.184"},
-            "sensor.zonneplan_current_tariff_group": {"state": "normal"},
-            "sensor.emhass_price_rank_now": {"state": "6"},
+            "sensor.unit_load_cost": {
+                "state": "0.184",
+                "attributes": {
+                    "unit_load_cost_forecasts": [
+                        {"date": "2026-12-06T15:00:00+01:00", "unit_load_cost": "0.184"},
+                        {"date": "2026-12-06T15:15:00+01:00", "unit_load_cost": "0.24"},
+                        {"date": "2026-12-06T15:30:00+01:00", "unit_load_cost": "0.26"},
+                        {"date": "2026-12-06T15:45:00+01:00", "unit_load_cost": "0.12"},
+                    ]
+                },
+            },
+            "sensor.emhass_price_rank_now": {"state": "mid"},
             "sensor.sigen_0_plant_battery_soc": {"state": "78.2"},
             "sensor.sigen_0_plant_battery_power": {"state": "1240"},
             "sensor.emhass_plan_active_step": {"state": "charge_pv"},
             "sensor.emhass_net_electricity_profit_today": {"state": "2.45"},
-            "sensor.emhass_planned_profit_today": {"state": "3.1"},
+            "sensor.gas_today": {"state": "1.800"},
+            "sensor.zonneplan_gas_delivery_costs_today": {"state": "3.0614"},
             "sensor.electricity_meter_power_net": {"state": "-320"},
             "sensor.emhass_pv_power_w": {"state": "2400"},
             "sensor.emhass_house_load_sample_w": {"state": "unavailable"},
@@ -108,17 +120,19 @@ class TestFormatter(unittest.TestCase):
         props = format_ha_properties(states)
         self.assertEqual(props["Kidsflix.HA.Offline"], "false")
         self.assertEqual(props["Kidsflix.HA.Price"], "€0.18/kWh")
-        self.assertEqual(props["Kidsflix.HA.Tariff"], "Normal")
-        self.assertEqual(props["Kidsflix.HA.PriceRank"], "#6")
+        self.assertEqual(props["Kidsflix.HA.PriceRank"], "Mid until 15:30")
+        self.assertEqual(props["Kidsflix.HA.NextLowPrice"], "From 15:45 (€0.12)")
         self.assertEqual(props["Kidsflix.HA.BatterySoc"], "78%")
         self.assertEqual(props["Kidsflix.HA.BatterySocNum"], "78")
         self.assertEqual(props["Kidsflix.HA.BatteryPower"], "+1.2 kW Charging")
         self.assertEqual(props["Kidsflix.HA.PlanStep"], "charge_pv")
         self.assertEqual(props["Kidsflix.HA.NetProfit"], "+€2.45")
-        self.assertEqual(props["Kidsflix.HA.PlannedProfit"], "+€3.10")
+        self.assertEqual(props["Kidsflix.HA.GasToday"], "1.80 m³ (€3.06)")
         self.assertEqual(props["Kidsflix.HA.GridPower"], "-320 W Export")
         self.assertEqual(props["Kidsflix.HA.PvPower"], "2.4 kW")
         self.assertEqual(props["Kidsflix.HA.HouseLoad"], "--")
+        self.assertNotIn("Kidsflix.HA.Tariff", props)
+        self.assertNotIn("Kidsflix.HA.PlannedProfit", props)
 
     def test_format_kidsflix_properties_none_paused_and_limit_reached(self):
         offline_props = format_kidsflix_properties(None, offline=True)
@@ -156,6 +170,8 @@ class TestFormatter(unittest.TestCase):
             }
         )
         self.assertEqual(limit_props["Kidsflix.StatusText"], "Limit Reached (2/2)")
+        self.assertEqual(limit_props["Kidsflix.LimitReached"], "true")
+        self.assertEqual(limit_props["Kidsflix.DisplaySlots"], "3")
         self.assertEqual(limit_props["Kidsflix.WindowText"], "No Play Windows Today")
 
     def test_format_ha_properties_none_and_idle_discharging_import(self):
@@ -169,12 +185,14 @@ class TestFormatter(unittest.TestCase):
                 "sensor.sigen_0_plant_battery_power": {"state": "-850"},
                 "sensor.electricity_meter_power_net": {"state": "1550"},
                 "sensor.emhass_net_electricity_profit_today": {"state": "-1.2"},
+                "sensor.gas_today": {"state": "2.35"},
                 "sensor.sigen_0_plant_battery_soc": {"state": "105"},
             }
         )
         self.assertEqual(props["Kidsflix.HA.BatteryPower"], "-850 W Discharging")
         self.assertEqual(props["Kidsflix.HA.GridPower"], "+1.6 kW Import")
         self.assertEqual(props["Kidsflix.HA.NetProfit"], "-€1.20")
+        self.assertEqual(props["Kidsflix.HA.GasToday"], "2.35 m³")
         self.assertEqual(props["Kidsflix.HA.BatterySoc"], "100%")
         self.assertEqual(props["Kidsflix.HA.BatterySocNum"], "100")
 
@@ -206,6 +224,30 @@ class TestFormatter(unittest.TestCase):
             {"sensor.emhass_price_rank_now": {"state": "unknown"}}
         )
         self.assertEqual(empty_rank_props["Kidsflix.HA.PriceRank"], "--")
+        self.assertEqual(empty_rank_props["Kidsflix.HA.NextLowPrice"], "--")
+
+        low_now_props = format_ha_properties(
+            {
+                "sensor.emhass_price_rank_now": {"state": "low"},
+                "sensor.unit_load_cost": {
+                    "state": "0.10",
+                    "attributes": {
+                        "unit_load_cost_forecasts": [
+                            {"date": "2026-12-06T15:00:00+01:00", "unit_load_cost": "0.10"},
+                            {"date": "2026-12-06T15:15:00+01:00", "unit_load_cost": "0.11"},
+                            {"date": "2026-12-06T15:30:00+01:00", "unit_load_cost": "0.22"},
+                            {"date": "2026-12-06T15:45:00+01:00", "unit_load_cost": "0.23"},
+                            {"date": "2026-12-06T16:00:00+01:00", "unit_load_cost": "0.24"},
+                            {"date": "2026-12-06T16:15:00+01:00", "unit_load_cost": "0.25"},
+                            {"date": "2026-12-06T16:30:00+01:00", "unit_load_cost": "0.28"},
+                            {"date": "2026-12-06T16:45:00+01:00", "unit_load_cost": "0.30"},
+                        ]
+                    },
+                },
+            }
+        )
+        self.assertEqual(low_now_props["Kidsflix.HA.PriceRank"], "Low until 15:30")
+        self.assertEqual(low_now_props["Kidsflix.HA.NextLowPrice"], "Now until 15:30")
 
     def test_format_kidsflix_properties_handles_none_integer_fields(self):
         props = format_kidsflix_properties(

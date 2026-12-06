@@ -28,6 +28,7 @@ fi
 
 grep -q 'guisettings.xml' "$repo_root/tools/deploy-kodi-dashboard"
 grep -q 'Settings.GetSettingValue' "$repo_root/tools/deploy-kodi-dashboard"
+grep -q 'nijntje-tv.png' "$repo_root/tools/deploy-kodi-dashboard"
 if grep -q 'Settings.SetSettingValue' "$repo_root/tools/deploy-kodi-dashboard"; then
   echo "Unexpected Settings.SetSettingValue in deploy-kodi-dashboard (triggers DialogConfirm)" >&2
   exit 1

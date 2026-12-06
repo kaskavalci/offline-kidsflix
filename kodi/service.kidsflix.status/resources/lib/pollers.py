@@ -4,13 +4,13 @@ from typing import Dict, Iterable
 
 HA_ENTITY_IDS = (
     "sensor.unit_load_cost",
-    "sensor.zonneplan_current_tariff_group",
     "sensor.emhass_price_rank_now",
     "sensor.sigen_0_plant_battery_soc",
     "sensor.sigen_0_plant_battery_power",
     "sensor.emhass_plan_active_step",
     "sensor.emhass_net_electricity_profit_today",
-    "sensor.emhass_planned_profit_today",
+    "sensor.gas_today",
+    "sensor.zonneplan_gas_delivery_costs_today",
     "sensor.electricity_meter_power_net",
     "sensor.emhass_pv_power_w",
     "sensor.emhass_house_load_sample_w",

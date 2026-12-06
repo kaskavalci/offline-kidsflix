@@ -77,13 +77,19 @@ class TestSkinXml(unittest.TestCase):
             "Daily.2.ShortDay",
             "Daily.3.ShortDay",
             "Kidsflix.HA.Price",
+            "Kidsflix.HA.PriceRank",
+            "Kidsflix.HA.NextLowPrice",
             "Kidsflix.HA.BatterySocNum",
             "Kidsflix.HA.NetProfit",
+            "Kidsflix.HA.GasToday",
             "Kidsflix.HA.PvPower",
             "Kidsflix.StatusText",
             "Kidsflix.WindowText",
+            "Kidsflix.LimitReached",
+            "Kidsflix.DisplaySlots",
             "Kidsflix.Slot.1.Thumb",
             "Kidsflix.Slot.8.State",
+            "special://skin/extras/nijntje-tv.png",
             "ActivateWindow(Videos,root)",
             "ActivateWindow(AddonBrowser)",
             "ActivateWindow(Settings)",
@@ -97,6 +103,8 @@ class TestSkinXml(unittest.TestCase):
             self.assertIn(required, expanded_text)
 
         self.assertNotIn("Kidsflix.Slot.1.Title", expanded_text)
+        self.assertNotIn("Kidsflix.HA.Tariff", expanded_text)
+        self.assertNotIn("Kidsflix.HA.PlannedProfit", expanded_text)
 
         self.assertIsNotNone(inc_root)
 
