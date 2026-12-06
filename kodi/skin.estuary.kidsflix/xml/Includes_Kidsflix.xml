@@ -298,14 +298,14 @@
 				<control type="image">
 					<left>14</left>
 					<top>14</top>
-					<width>144</width>
+					<width>176</width>
 					<height>30</height>
 					<texture colordiffuse="EECE4421">colors/grey.png</texture>
 				</control>
 				<control type="label">
 					<left>14</left>
 					<top>14</top>
-					<width>144</width>
+					<width>176</width>
 					<height>30</height>
 					<align>center</align>
 					<aligny>center</aligny>
