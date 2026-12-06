@@ -1,0 +1,73 @@
+#!/bin/sh
+set -eu
+
+script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+repo_root="$(CDPATH= cd -- "$script_dir/.." && pwd)"
+
+if [ -f "$repo_root/.env" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$repo_root/.env"
+  set +a
+fi
+
+host="${CORE_ELEC_HOST:-root@${COREELEC_IP:-coreelec.local}}"
+kodi_user="${KODI_USERNAME:-kodi}"
+kodi_pass="${KODI_PASSWORD:-kodi}"
+addons_dir="/storage/.kodi/addons"
+service_target="$addons_dir/service.kidsflix.status"
+skin_target="$addons_dir/skin.estuary.kidsflix"
+skin_src="/usr/share/kodi/addons/skin.estuary"
+
+dry_run=0
+restart_kodi=1
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=1 ;;
+    --no-restart) restart_kodi=0 ;;
+    -h|--help)
+      echo "Usage: tools/deploy-kodi-dashboard [--dry-run] [--no-restart]"
+      echo "Deploy service.kidsflix.status and skin.estuary.kidsflix to CoreELEC."
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [ "$dry_run" -eq 1 ]; then
+  echo "[DRY RUN] Deploying Kodi dashboard to $host:$addons_dir"
+  echo "Would sync: kodi/service.kidsflix.status -> $service_target"
+  echo "Would clone: $skin_src -> $skin_target"
+  echo "Would overlay: kodi/skin.estuary.kidsflix -> $skin_target"
+  if [ "$restart_kodi" -eq 1 ]; then
+    echo "Would activate skin.estuary.kidsflix and restart Kodi on $host"
+  fi
+  exit 0
+fi
+
+echo "Deploying service.kidsflix.status to $host:$service_target..."
+"$repo_root/tools/agent-ssh" "rm -rf '$service_target' && mkdir -p '$service_target/resources/lib'"
+scp "$repo_root/kodi/service.kidsflix.status/addon.xml" "$host:$service_target/addon.xml"
+scp "$repo_root/kodi/service.kidsflix.status/service.py" "$host:$service_target/service.py"
+scp "$repo_root/kodi/service.kidsflix.status/resources/lib/"*.py "$host:$service_target/resources/lib/"
+
+echo "Cloning Estuary and overlaying skin.estuary.kidsflix..."
+"$repo_root/tools/agent-ssh" "rm -rf '$skin_target' && cp -a '$skin_src' '$skin_target'"
+scp "$repo_root/kodi/skin.estuary.kidsflix/addon.xml" "$host:$skin_target/addon.xml"
+scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Home.xml" "$host:$skin_target/xml/Home.xml"
+scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Includes_Kidsflix.xml" "$host:$skin_target/xml/Includes_Kidsflix.xml"
+"$repo_root/tools/agent-ssh" "grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml' || sed -i 's|<include file=\"Includes_Home.xml\" />|<include file=\"Includes_Home.xml\" />\n\t<include file=\"Includes_Kidsflix.xml\" />|' '$skin_target/xml/Includes.xml'"
+
+if [ "$restart_kodi" -eq 1 ]; then
+  echo "Enabling addons, setting active skin, and restarting Kodi..."
+  "$repo_root/tools/agent-ssh" "systemctl restart kodi && sleep 6"
+  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"Addons.SetAddonEnabled\",\"params\":{\"addonid\":\"service.kidsflix.status\",\"enabled\":true}}' http://127.0.0.1:8080/jsonrpc"
+  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"Addons.SetAddonEnabled\",\"params\":{\"addonid\":\"skin.estuary.kidsflix\",\"enabled\":true}}' http://127.0.0.1:8080/jsonrpc"
+  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"Settings.SetSettingValue\",\"params\":{\"setting\":\"lookandfeel.skin\",\"value\":\"skin.estuary.kidsflix\"}}' http://127.0.0.1:8080/jsonrpc"
+fi
+
+echo "Kodi dashboard deployment complete."
