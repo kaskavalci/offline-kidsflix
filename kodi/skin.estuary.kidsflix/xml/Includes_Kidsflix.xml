@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<include name="KidsflixNavButton">
+		<control type="button" id="$PARAM[button_id]">
+			<width>$PARAM[width]</width>
+			<height>46</height>
+			<font>font13</font>
+			<align>center</align>
+			<aligny>center</aligny>
+			<textcolor>white</textcolor>
+			<focusedcolor>white</focusedcolor>
+			<texturefocus border="10" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texturefocus>
+			<texturenofocus border="10" colordiffuse="881A2433">buttons/dialogbutton-nofo.png</texturenofocus>
+			<label>$PARAM[label]</label>
+			<onclick>$PARAM[onclick]</onclick>
+		</control>
+	</include>
+
+	<include name="KidsflixForecastRow">
+		<control type="group">
+			<height>56</height>
+			<width>630</width>
+			<control type="image">
+				<left>0</left>
+				<top>2</top>
+				<width>630</width>
+				<height>52</height>
+				<texture colordiffuse="550B111A">colors/grey.png</texture>
+			</control>
+			<control type="image">
+				<left>14</left>
+				<top>6</top>
+				<width>44</width>
+				<height>44</height>
+				<aspectratio>keep</aspectratio>
+				<texture>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Daily.$PARAM[day_idx].OutlookIcon)]</texture>
+			</control>
+			<control type="label">
+				<left>72</left>
+				<top>0</top>
+				<width>140</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>font13</font>
+				<textcolor>white</textcolor>
+				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].ShortDay)]</label>
+			</control>
+			<control type="label">
+				<left>215</left>
+				<top>0</top>
+				<width>240</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>font12</font>
+				<textcolor>grey</textcolor>
+				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].Outlook)]</label>
+			</control>
+			<control type="label">
+				<right>18</right>
+				<top>0</top>
+				<width>160</width>
+				<height>56</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>font13</font>
+				<textcolor>white</textcolor>
+				<label>$INFO[Window(weather).Property(Daily.$PARAM[day_idx].HighTemperature)] / $INFO[Window(weather).Property(Daily.$PARAM[day_idx].LowTemperature)]</label>
+			</control>
+		</control>
+	</include>
+
+	<include name="KidsflixSlotCard">
+		<control type="group">
+			<width>212</width>
+			<height>335</height>
+			<visible>!String.IsEmpty(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State))</visible>
+			<!-- Played Episode Card -->
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),played)</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>212</width>
+					<height>335</height>
+					<texture border="15" colordiffuse="EE141E2B">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="image">
+					<left>6</left>
+					<top>6</top>
+					<width>200</width>
+					<height>220</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb)]</texture>
+				</control>
+				<control type="image">
+					<left>12</left>
+					<top>14</top>
+					<width>82</width>
+					<height>28</height>
+					<texture colordiffuse="DD12B2E7">colors/grey.png</texture>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>14</top>
+					<width>82</width>
+					<height>28</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>white</textcolor>
+					<label>PLAYED</label>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>234</top>
+					<width>188</width>
+					<height>62</height>
+					<font>font12</font>
+					<textcolor>white</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>298</top>
+					<width>188</width>
+					<height>26</height>
+					<font>font10</font>
+					<textcolor>blue</textcolor>
+					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Time)]</label>
+				</control>
+			</control>
+			<!-- Open Regular Slot -->
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),open)</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>212</width>
+					<height>335</height>
+					<texture border="15" colordiffuse="88122436">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>115</top>
+					<width>180</width>
+					<height>48</height>
+					<align>center</align>
+					<font>font30_title</font>
+					<textcolor>blue</textcolor>
+					<label>▶</label>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>170</top>
+					<width>180</width>
+					<height>60</height>
+					<align>center</align>
+					<font>font13</font>
+					<textcolor>white</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
+				</control>
+			</control>
+			<!-- Bonus Slot -->
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),bonus)</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>212</width>
+					<height>335</height>
+					<texture border="15" colordiffuse="AA3B280A">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>115</top>
+					<width>180</width>
+					<height>48</height>
+					<align>center</align>
+					<font>font30_title</font>
+					<textcolor>selected</textcolor>
+					<label>★</label>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>170</top>
+					<width>180</width>
+					<height>60</height>
+					<align>center</align>
+					<font>font13</font>
+					<textcolor>selected</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="KidsflixHomeDashboard">
+		<control type="group">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+
+			<!-- Dark dashboard backdrop -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="CC0B111A">colors/black.png</texture>
+			</control>
+
+			<!-- Top Bar -->
+			<control type="group">
+				<left>50</left>
+				<top>22</top>
+				<width>1820</width>
+				<height>64</height>
+				<control type="label">
+					<left>0</left>
+					<top>6</top>
+					<width>480</width>
+					<height>48</height>
+					<font>font30_title</font>
+					<textcolor>white</textcolor>
+					<label>Kodi / [COLOR FF12B2E7]Kidsflix[/COLOR]</label>
+				</control>
+				<control type="label">
+					<right>630</right>
+					<top>6</top>
+					<width>200</width>
+					<height>48</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font_clock</font>
+					<textcolor>white</textcolor>
+					<label>$INFO[System.Time]</label>
+				</control>
+				<control type="grouplist" id="9100">
+					<right>0</right>
+					<top>8</top>
+					<width>600</width>
+					<height>50</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>10</itemgap>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9101"/>
+						<param name="width" value="130"/>
+						<param name="label" value="Videos"/>
+						<param name="onclick" value="ActivateWindow(Videos,root)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9102"/>
+						<param name="width" value="140"/>
+						<param name="label" value="Add-ons"/>
+						<param name="onclick" value="ActivateWindow(AddonBrowser)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9103"/>
+						<param name="width" value="140"/>
+						<param name="label" value="Settings"/>
+						<param name="onclick" value="ActivateWindow(Settings)"/>
+					</include>
+					<include content="KidsflixNavButton">
+						<param name="button_id" value="9104"/>
+						<param name="width" value="130"/>
+						<param name="label" value="Power"/>
+						<param name="onclick" value="ActivateWindow(ShutdownMenu)"/>
+					</include>
+				</control>
+			</control>
+
+			<!-- Upper-Left Card: Weather (weather.ha) -->
+			<control type="group">
+				<left>50</left>
+				<top>104</top>
+				<width>680</width>
+				<height>440</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>680</width>
+					<height>440</height>
+					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="label">
+					<left>26</left>
+					<top>18</top>
+					<width>400</width>
+					<height>34</height>
+					<font>font20_title</font>
+					<textcolor>grey</textcolor>
+					<label>WEATHER</label>
+				</control>
+				<control type="label">
+					<right>26</right>
+					<top>18</top>
+					<width>240</width>
+					<height>34</height>
+					<align>right</align>
+					<font>font12</font>
+					<textcolor>blue</textcolor>
+					<label>$INFO[Window(weather).Property(Location)]</label>
+				</control>
+				<control type="image">
+					<left>26</left>
+					<top>64</top>
+					<width>112</width>
+					<height>112</height>
+					<aspectratio>keep</aspectratio>
+					<texture>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Current.OutlookIcon)]</texture>
+				</control>
+				<control type="label">
+					<left>156</left>
+					<top>66</top>
+					<width>300</width>
+					<height>68</height>
+					<font>WeatherTemp</font>
+					<textcolor>white</textcolor>
+					<label>$INFO[Weather.Temperature]</label>
+				</control>
+				<control type="label">
+					<left>156</left>
+					<top>136</top>
+					<width>480</width>
+					<height>36</height>
+					<font>font14</font>
+					<textcolor>white</textcolor>
+					<label>$INFO[Weather.Conditions] · Feels $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits]</label>
+				</control>
+				<control type="grouplist">
+					<left>25</left>
+					<top>200</top>
+					<width>630</width>
+					<height>220</height>
+					<orientation>vertical</orientation>
+					<itemgap>10</itemgap>
+					<visible>!String.IsEmpty(Window(weather).Property(Daily.IsFetched))</visible>
+					<include content="KidsflixForecastRow">
+						<param name="day_idx" value="1"/>
+					</include>
+					<include content="KidsflixForecastRow">
+						<param name="day_idx" value="2"/>
+					</include>
+					<include content="KidsflixForecastRow">
+						<param name="day_idx" value="3"/>
+					</include>
+				</control>
+			</control>
+
+			<!-- Upper-Right Card: EMHASS Energy -->
+			<control type="group">
+				<left>755</left>
+				<top>104</top>
+				<width>1115</width>
+				<height>440</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1115</width>
+					<height>440</height>
+					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>18</top>
+					<width>500</width>
+					<height>34</height>
+					<font>font20_title</font>
+					<textcolor>grey</textcolor>
+					<label>EMHASS ENERGY</label>
+				</control>
+				<control type="label">
+					<right>28</right>
+					<top>18</top>
+					<width>260</width>
+					<height>34</height>
+					<align>right</align>
+					<font>font12</font>
+					<textcolor>red</textcolor>
+					<visible>String.IsEqual(Window(Home).Property(Kidsflix.HA.Offline),true)</visible>
+					<label>HA OFFLINE (CACHED)</label>
+				</control>
+
+				<!-- Tile 1: Live Power Flow -->
+				<control type="group">
+					<left>28</left>
+					<top>68</top>
+					<width>518</width>
+					<height>166</height>
+					<control type="image">
+						<width>518</width>
+						<height>166</height>
+						<texture colordiffuse="660B111A">colors/grey.png</texture>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>12</top>
+						<width>480</width>
+						<height>28</height>
+						<font>font12</font>
+						<textcolor>grey</textcolor>
+						<label>LIVE POWER FLOW</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>46</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>white</textcolor>
+						<label>PV: [B]$INFO[Window(Home).Property(Kidsflix.HA.PvPower)][/B]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>84</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>white</textcolor>
+						<label>House Load: [B]$INFO[Window(Home).Property(Kidsflix.HA.HouseLoad)][/B]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>122</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>blue</textcolor>
+						<label>Grid: [B]$INFO[Window(Home).Property(Kidsflix.HA.GridPower)][/B]</label>
+					</control>
+				</control>
+
+				<!-- Tile 2: Battery & Plan -->
+				<control type="group">
+					<left>569</left>
+					<top>68</top>
+					<width>518</width>
+					<height>166</height>
+					<control type="image">
+						<width>518</width>
+						<height>166</height>
+						<texture colordiffuse="660B111A">colors/grey.png</texture>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>12</top>
+						<width>240</width>
+						<height>28</height>
+						<font>font12</font>
+						<textcolor>grey</textcolor>
+						<label>BATTERY</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>44</top>
+						<width>130</width>
+						<height>40</height>
+						<font>font25_title</font>
+						<textcolor>white</textcolor>
+						<label>$INFO[Window(Home).Property(Kidsflix.HA.BatterySoc)]</label>
+					</control>
+					<control type="progress">
+						<left>154</left>
+						<top>58</top>
+						<width>340</width>
+						<height>14</height>
+						<texturebg>dialogs/extendedprogress/loading-back.png</texturebg>
+						<midtexture>dialogs/extendedprogress/loading.png</midtexture>
+						<info>Window(Home).Property(Kidsflix.HA.BatterySocNum)</info>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>92</top>
+						<width>480</width>
+						<height>32</height>
+						<font>font13</font>
+						<textcolor>white</textcolor>
+						<label>Power: $INFO[Window(Home).Property(Kidsflix.HA.BatteryPower)]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>126</top>
+						<width>480</width>
+						<height>32</height>
+						<font>font13</font>
+						<textcolor>blue</textcolor>
+						<label>Plan: $INFO[Window(Home).Property(Kidsflix.HA.PlanStep)]</label>
+					</control>
+				</control>
+
+				<!-- Tile 3: Price & Tariff -->
+				<control type="group">
+					<left>28</left>
+					<top>252</top>
+					<width>518</width>
+					<height>166</height>
+					<control type="image">
+						<width>518</width>
+						<height>166</height>
+						<texture colordiffuse="660B111A">colors/grey.png</texture>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>12</top>
+						<width>480</width>
+						<height>28</height>
+						<font>font12</font>
+						<textcolor>grey</textcolor>
+						<label>ELECTRICITY PRICE</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>46</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>white</textcolor>
+						<label>Load Cost: [B]$INFO[Window(Home).Property(Kidsflix.HA.Price)][/B]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>84</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>white</textcolor>
+						<label>Tariff: [B]$INFO[Window(Home).Property(Kidsflix.HA.Tariff)][/B]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>122</top>
+						<width>480</width>
+						<height>34</height>
+						<font>font14</font>
+						<textcolor>blue</textcolor>
+						<label>Price Rank Now: [B]$INFO[Window(Home).Property(Kidsflix.HA.PriceRank)][/B]</label>
+					</control>
+				</control>
+
+				<!-- Tile 4: Today's Profit -->
+				<control type="group">
+					<left>569</left>
+					<top>252</top>
+					<width>518</width>
+					<height>166</height>
+					<control type="image">
+						<width>518</width>
+						<height>166</height>
+						<texture colordiffuse="660B111A">colors/grey.png</texture>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>12</top>
+						<width>480</width>
+						<height>28</height>
+						<font>font12</font>
+						<textcolor>grey</textcolor>
+						<label>TODAY'S PROFIT</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>54</top>
+						<width>480</width>
+						<height>42</height>
+						<font>font25_title</font>
+						<textcolor>white</textcolor>
+						<label>Net: $INFO[Window(Home).Property(Kidsflix.HA.NetProfit)]</label>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>108</top>
+						<width>480</width>
+						<height>36</height>
+						<font>font14</font>
+						<textcolor>blue</textcolor>
+						<label>Planned: $INFO[Window(Home).Property(Kidsflix.HA.PlannedProfit)]</label>
+					</control>
+				</control>
+			</control>
+
+			<!-- Lower Strip: Kidsflix Daily Limits -->
+			<control type="group">
+				<left>50</left>
+				<top>564</top>
+				<width>1820</width>
+				<height>446</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1820</width>
+					<height>446</height>
+					<texture border="20" colordiffuse="E6141E2B">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>18</top>
+					<width>420</width>
+					<height>36</height>
+					<font>font20_title</font>
+					<textcolor>grey</textcolor>
+					<label>KIDSFLIX DAILY LIMITS</label>
+				</control>
+				<control type="label">
+					<left>460</left>
+					<top>18</top>
+					<width>620</width>
+					<height>36</height>
+					<font>font14</font>
+					<textcolor>blue</textcolor>
+					<label>$INFO[Window(Home).Property(Kidsflix.StatusText)]</label>
+				</control>
+				<control type="label">
+					<right>28</right>
+					<top>18</top>
+					<width>680</width>
+					<height>36</height>
+					<align>right</align>
+					<font>font14</font>
+					<textcolor>white</textcolor>
+					<label>$INFO[Window(Home).Property(Kidsflix.WindowText)]</label>
+				</control>
+
+				<control type="grouplist">
+					<left>28</left>
+					<top>72</top>
+					<width>1764</width>
+					<height>345</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="1"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="2"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="3"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="4"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="5"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="6"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="7"/>
+					</include>
+					<include content="KidsflixSlotCard">
+						<param name="slot_idx" value="8"/>
+					</include>
+				</control>
+
+				<control type="label">
+					<right>28</right>
+					<bottom>12</bottom>
+					<width>240</width>
+					<height>28</height>
+					<align>right</align>
+					<font>font12</font>
+					<textcolor>selected</textcolor>
+					<visible>String.IsEqual(Window(Home).Property(Kidsflix.HasOverflow),true)</visible>
+					<label>+$INFO[Window(Home).Property(Kidsflix.OverflowCount)] more slots</label>
+				</control>
+			</control>
+		</control>
+	</include>
+</includes>

@@ -1,0 +1,88 @@
+import os
+import unittest
+import xml.etree.ElementTree as ET
+
+SKIN_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "kodi", "skin.estuary.kidsflix")
+)
+
+
+def _expand_home_dashboard(inc_root: ET.Element) -> str:
+    """Expand parameterized <include content="..."> calls inside KidsflixHomeDashboard."""
+    templates = {}
+    for inc in inc_root.findall("./include[@name]"):
+        templates[inc.attrib["name"]] = ET.tostring(inc, encoding="unicode")
+
+    dashboard = inc_root.find("./include[@name='KidsflixHomeDashboard']")
+    if dashboard is None:
+        return ""
+
+    chunks = [ET.tostring(dashboard, encoding="unicode")]
+    for call in dashboard.findall(".//include[@content]"):
+        target = call.attrib["content"]
+        tpl = templates.get(target, "")
+        for param in call.findall("./param"):
+            tpl = tpl.replace(f"$PARAM[{param.attrib['name']}]", param.attrib["value"])
+        chunks.append(tpl)
+    return "\n".join(chunks)
+
+
+class TestSkinXml(unittest.TestCase):
+    def test_addon_xml_has_kidsflix_skin_id_and_1080p_default(self):
+        tree = ET.parse(os.path.join(SKIN_DIR, "addon.xml"))
+        root = tree.getroot()
+        self.assertEqual(root.attrib.get("id"), "skin.estuary.kidsflix")
+        self.assertEqual(root.attrib.get("name"), "Estuary Kidsflix")
+        res_nodes = root.findall("./extension[@point='xbmc.gui.skin']/res")
+        self.assertTrue(
+            any(
+                r.attrib.get("width") == "1920"
+                and r.attrib.get("height") == "1080"
+                and r.attrib.get("default") == "true"
+                for r in res_nodes
+            )
+        )
+
+    def test_home_and_includes_parse_and_bind_required_properties(self):
+        home_path = os.path.join(SKIN_DIR, "xml", "Home.xml")
+        inc_path = os.path.join(SKIN_DIR, "xml", "Includes_Kidsflix.xml")
+
+        home_tree = ET.parse(home_path)
+        inc_tree = ET.parse(inc_path)
+
+        default_ctrl = home_tree.findtext("./defaultcontrol")
+        self.assertEqual(default_ctrl, "9100")
+
+        with open(home_path, encoding="utf-8") as fh:
+            home_text = fh.read()
+        with open(inc_path, encoding="utf-8") as fh:
+            inc_root = inc_tree.getroot()
+            expanded_text = _expand_home_dashboard(inc_root)
+
+        self.assertIn("<include>KidsflixHomeDashboard</include>", home_text)
+        for required in (
+            "Weather.Temperature",
+            "Weather.Conditions",
+            "Daily.1.ShortDay",
+            "Daily.2.ShortDay",
+            "Daily.3.ShortDay",
+            "Kidsflix.HA.Price",
+            "Kidsflix.HA.BatterySocNum",
+            "Kidsflix.HA.NetProfit",
+            "Kidsflix.HA.PvPower",
+            "Kidsflix.StatusText",
+            "Kidsflix.WindowText",
+            "Kidsflix.Slot.1.Thumb",
+            "Kidsflix.Slot.8.State",
+            "ActivateWindow(Videos,root)",
+            "ActivateWindow(AddonBrowser)",
+            "ActivateWindow(Settings)",
+            "ActivateWindow(ShutdownMenu)",
+        ):
+            self.assertIn(required, expanded_text)
+
+        self.assertIsNotNone(inc_root)
+
+
+if __name__ == "__main__":
+    unittest.main()
