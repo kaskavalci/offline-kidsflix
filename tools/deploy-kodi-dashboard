@@ -58,6 +58,17 @@ kodi_rpc() {
   fi
 }
 
+wait_kodi_rpc() {
+  auth_quoted="$(sh_quote "$kodi_user:$kodi_pass")"
+  ping_payload_quoted="$(sh_quote '{"jsonrpc":"2.0","id":0,"method":"JSONRPC.Ping"}')"
+  "$repo_root/tools/agent-ssh" "i=0; while [ \"\$i\" -lt 20 ]; do if curl -fsS -u $auth_quoted -H 'Content-Type: application/json' -d $ping_payload_quoted http://127.0.0.1:8080/jsonrpc 2>/dev/null | grep -q '\"result\"'; then exit 0; fi; i=\$((i + 1)); sleep 1; done; echo 'Timed out waiting for Kodi JSON-RPC' >&2; exit 1"
+}
+
+enable_addons() {
+  kodi_rpc '{"jsonrpc":"2.0","id":1,"method":"Addons.SetAddonEnabled","params":{"addonid":"service.kidsflix.status","enabled":true}}'
+  kodi_rpc '{"jsonrpc":"2.0","id":2,"method":"Addons.SetAddonEnabled","params":{"addonid":"skin.estuary.kidsflix","enabled":true}}'
+}
+
 if [ "$dry_run" -eq 1 ]; then
   echo "[DRY RUN] Deploying Kodi dashboard to $host:$addons_dir"
   echo "Would sync: kodi/service.kidsflix.status -> $service_target"
@@ -83,15 +94,44 @@ scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Includes_Kidsflix.xml" "$host:$sk
 "$repo_root/tools/agent-ssh" "if ! grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'; then awk '{ print; if (!inserted && index(\$0, \"<include file=\\\"Includes_Home.xml\\\"\")) { print \"\t<include file=\\\"Includes_Kidsflix.xml\\\" />\"; inserted=1 } }' '$skin_target/xml/Includes.xml' > '$skin_target/xml/Includes.xml.tmp' && mv '$skin_target/xml/Includes.xml.tmp' '$skin_target/xml/Includes.xml' || exit 1; fi && grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'"
 
 if [ "$restart_kodi" -eq 1 ]; then
-  echo "Restarting Kodi and waiting for JSON-RPC..."
-  auth_quoted="$(sh_quote "$kodi_user:$kodi_pass")"
-  ping_payload_quoted="$(sh_quote '{"jsonrpc":"2.0","id":0,"method":"JSONRPC.Ping"}')"
-  "$repo_root/tools/agent-ssh" "systemctl restart kodi && { i=0; while [ \"\$i\" -lt 20 ]; do if curl -fsS -u $auth_quoted -H 'Content-Type: application/json' -d $ping_payload_quoted http://127.0.0.1:8080/jsonrpc 2>/dev/null | grep -q '\"result\"'; then exit 0; fi; i=\$((i + 1)); sleep 1; done; echo 'Timed out waiting for Kodi JSON-RPC' >&2; exit 1; }"
+  echo "Ensuring Kodi is running and waiting for JSON-RPC..."
+  "$repo_root/tools/agent-ssh" "systemctl is-active --quiet kodi || systemctl start kodi"
+  wait_kodi_rpc
 
-  echo "Enabling addons and setting active skin..."
-  kodi_rpc '{"jsonrpc":"2.0","id":1,"method":"Addons.SetAddonEnabled","params":{"addonid":"service.kidsflix.status","enabled":true}}'
-  kodi_rpc '{"jsonrpc":"2.0","id":2,"method":"Addons.SetAddonEnabled","params":{"addonid":"skin.estuary.kidsflix","enabled":true}}'
-  kodi_rpc '{"jsonrpc":"2.0","id":3,"method":"Settings.SetSettingValue","params":{"setting":"lookandfeel.skin","value":"skin.estuary.kidsflix"}}'
+  echo "Enabling addons..."
+  if ! enable_addons; then
+    echo "Addon enable failed; restarting Kodi to rescan local addons..."
+    "$repo_root/tools/agent-ssh" "systemctl restart kodi"
+    wait_kodi_rpc
+    enable_addons
+  fi
+
+  echo "Stopping Kodi to set active skin in guisettings.xml..."
+  "$repo_root/tools/agent-ssh" "systemctl stop kodi"
+  py_script='import os, xml.etree.ElementTree as ET
+path = "/storage/.kodi/userdata/guisettings.xml"
+tree = ET.parse(path)
+root = tree.getroot()
+elem = root.find(".//setting[@id=\"lookandfeel.skin\"]")
+if elem is None:
+    elem = ET.SubElement(root, "setting", {"id": "lookandfeel.skin"})
+elem.attrib.pop("default", None)
+elem.text = "skin.estuary.kidsflix"
+tmp_path = path + ".tmp"
+tree.write(tmp_path, encoding="utf-8", xml_declaration=True)
+os.replace(tmp_path, path)'
+  "$repo_root/tools/agent-ssh" "python3 -c $(sh_quote "$py_script")"
+
+  echo "Starting Kodi and verifying active skin..."
+  "$repo_root/tools/agent-ssh" "systemctl start kodi"
+  wait_kodi_rpc
+
+  skin_resp="$(kodi_rpc '{"jsonrpc":"2.0","id":3,"method":"Settings.GetSettingValue","params":{"setting":"lookandfeel.skin"}}')"
+  printf '%s\n' "$skin_resp"
+  if ! printf '%s\n' "$skin_resp" | grep -Eq '"value"[[:space:]]*:[[:space:]]*"skin\.estuary\.kidsflix"'; then
+    printf 'Expected active skin skin.estuary.kidsflix, got: %s\n' "$skin_resp" >&2
+    exit 1
+  fi
 fi
 
 echo "Kodi dashboard deployment complete."

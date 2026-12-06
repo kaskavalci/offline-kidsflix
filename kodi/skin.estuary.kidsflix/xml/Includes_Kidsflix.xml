@@ -33,7 +33,8 @@
 				<width>44</width>
 				<height>44</height>
 				<aspectratio>keep</aspectratio>
-				<texture>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Daily.$PARAM[day_idx].OutlookIcon)]</texture>
+				<visible>!String.IsEmpty(Window(weather).Property(Daily.$PARAM[day_idx].OutlookIcon))</visible>
+				<texture fallback="resource://resource.images.weathericons.default/na.png">resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Daily.$PARAM[day_idx].OutlookIcon)]</texture>
 			</control>
 			<control type="label">
 				<left>72</left>
@@ -312,7 +313,8 @@
 					<width>112</width>
 					<height>112</height>
 					<aspectratio>keep</aspectratio>
-					<texture>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Current.OutlookIcon)]</texture>
+					<visible>!String.IsEmpty(Window(weather).Property(Current.OutlookIcon))</visible>
+					<texture fallback="resource://resource.images.weathericons.default/na.png">resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Current.OutlookIcon)]</texture>
 				</control>
 				<control type="label">
 					<left>156</left>
@@ -628,7 +630,7 @@
 				<control type="grouplist">
 					<left>28</left>
 					<top>72</top>
-					<width>1764</width>
+					<width>1766</width>
 					<height>345</height>
 					<orientation>horizontal</orientation>
 					<itemgap>10</itemgap>

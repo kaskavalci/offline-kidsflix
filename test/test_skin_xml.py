@@ -55,9 +55,8 @@ class TestSkinXml(unittest.TestCase):
 
         with open(home_path, encoding="utf-8") as fh:
             home_text = fh.read()
-        with open(inc_path, encoding="utf-8") as fh:
-            inc_root = inc_tree.getroot()
-            expanded_text = _expand_home_dashboard(inc_root)
+        inc_root = inc_tree.getroot()
+        expanded_text = _expand_home_dashboard(inc_root)
 
         self.assertIn("<include>KidsflixHomeDashboard</include>", home_text)
         for required in (
@@ -78,6 +77,10 @@ class TestSkinXml(unittest.TestCase):
             "ActivateWindow(AddonBrowser)",
             "ActivateWindow(Settings)",
             "ActivateWindow(ShutdownMenu)",
+            "fallback=\"resource://resource.images.weathericons.default/na.png\"",
+            "!String.IsEmpty(Window(weather).Property(Current.OutlookIcon))",
+            "!String.IsEmpty(Window(weather).Property(Daily.1.OutlookIcon))",
+            "<width>1766</width>",
         ):
             self.assertIn(required, expanded_text)
 

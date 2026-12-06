@@ -187,6 +187,47 @@ class TestFormatter(unittest.TestCase):
         self.assertEqual(idle_props["Kidsflix.HA.BatteryPower"], "0 W Idle")
         self.assertEqual(idle_props["Kidsflix.HA.GridPower"], "0 W Balanced")
 
+    def test_format_ha_properties_string_price_rank_and_non_finite_floats(self):
+        props = format_ha_properties(
+            {
+                "sensor.emhass_price_rank_now": {"state": "mid"},
+                "sensor.unit_load_cost": {"state": "nan"},
+                "sensor.emhass_pv_power_w": {"state": "inf"},
+                "sensor.sigen_0_plant_battery_soc": {"state": "-inf"},
+            }
+        )
+        self.assertEqual(props["Kidsflix.HA.PriceRank"], "Mid")
+        self.assertEqual(props["Kidsflix.HA.Price"], "--")
+        self.assertEqual(props["Kidsflix.HA.PvPower"], "--")
+        self.assertEqual(props["Kidsflix.HA.BatterySoc"], "--")
+        self.assertEqual(props["Kidsflix.HA.BatterySocNum"], "0")
+
+        empty_rank_props = format_ha_properties(
+            {"sensor.emhass_price_rank_now": {"state": "unknown"}}
+        )
+        self.assertEqual(empty_rank_props["Kidsflix.HA.PriceRank"], "--")
+
+    def test_format_kidsflix_properties_handles_none_integer_fields(self):
+        props = format_kidsflix_properties(
+            {
+                "enabled": True,
+                "limit": None,
+                "used": None,
+                "bonusPlays": None,
+                "regularRemaining": None,
+                "totalRemaining": None,
+                "totalSlots": None,
+                "plays": None,
+            }
+        )
+        self.assertEqual(props["Kidsflix.Used"], "0")
+        self.assertEqual(props["Kidsflix.Limit"], "0")
+        self.assertEqual(props["Kidsflix.Bonus"], "0")
+        self.assertEqual(props["Kidsflix.Remaining"], "0")
+        self.assertEqual(props["Kidsflix.TotalSlots"], "0")
+        self.assertEqual(props["Kidsflix.OverflowCount"], "0")
+        self.assertEqual(props["Kidsflix.StatusText"], "Limit Reached (0/0)")
+
 
 if __name__ == "__main__":
     unittest.main()

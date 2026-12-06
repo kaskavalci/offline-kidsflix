@@ -1,4 +1,5 @@
 from datetime import datetime
+import math
 from typing import Dict, Optional
 
 MAX_SLOTS = 8
@@ -8,9 +9,10 @@ def _parse_float(value) -> Optional[float]:
     if value in (None, "", "unavailable", "unknown", "None"):
         return None
     try:
-        return float(value)
+        val = float(value)
     except (TypeError, ValueError):
         return None
+    return val if math.isfinite(val) else None
 
 
 def _format_watts(watts: Optional[float], signed: bool = False) -> str:
@@ -89,12 +91,21 @@ def format_kidsflix_properties(status: Optional[dict], offline: bool = False) ->
         return props
 
     enabled = bool(status.get("enabled", True))
-    limit = int(status.get("limit", 0))
-    used = int(status.get("used", 0))
-    bonus = int(status.get("bonusPlays", 0))
-    regular_remaining = int(status.get("regularRemaining", max(0, limit - used)))
-    total_remaining = int(status.get("totalRemaining", regular_remaining + bonus))
-    total_slots = int(status.get("totalSlots", max(limit, used) + bonus))
+    limit = int(status.get("limit") or 0)
+    used = int(status.get("used") or 0)
+    bonus = int(status.get("bonusPlays") or 0)
+    regular_remaining_raw = status.get("regularRemaining")
+    regular_remaining = int(
+        regular_remaining_raw if regular_remaining_raw is not None else max(0, limit - used)
+    )
+    total_remaining_raw = status.get("totalRemaining")
+    total_remaining = int(
+        total_remaining_raw if total_remaining_raw is not None else regular_remaining + bonus
+    )
+    total_slots_raw = status.get("totalSlots")
+    total_slots = int(
+        total_slots_raw if total_slots_raw is not None else max(limit, used) + bonus
+    )
     overflow = max(0, total_slots - MAX_SLOTS)
 
     if not enabled:
@@ -177,7 +188,8 @@ def format_ha_properties(states: Optional[Dict[str, dict]], offline: bool = Fals
 
     price = _parse_float(raw("sensor.unit_load_cost"))
     tariff = raw("sensor.zonneplan_current_tariff_group")
-    rank_val = _parse_float(raw("sensor.emhass_price_rank_now"))
+    rank_raw = raw("sensor.emhass_price_rank_now")
+    rank_val = _parse_float(rank_raw)
     soc_val = _parse_float(raw("sensor.sigen_0_plant_battery_soc"))
     batt_w = _parse_float(raw("sensor.sigen_0_plant_battery_power"))
     plan_step = raw("sensor.emhass_plan_active_step")
@@ -207,11 +219,18 @@ def format_ha_properties(states: Optional[Dict[str, dict]], offline: bool = Fals
 
     soc_num = max(0, min(100, int(round(soc_val)))) if soc_val is not None else 0
 
+    if rank_val is not None:
+        price_rank = f"#{int(round(rank_val))}"
+    elif rank_raw:
+        price_rank = rank_raw.capitalize()
+    else:
+        price_rank = "--"
+
     return {
         "Kidsflix.HA.Offline": "true" if offline else "false",
         "Kidsflix.HA.Price": f"€{price:.2f}/kWh" if price is not None else "--",
         "Kidsflix.HA.Tariff": tariff.capitalize() if tariff else "--",
-        "Kidsflix.HA.PriceRank": f"#{int(round(rank_val))}" if rank_val is not None else "--",
+        "Kidsflix.HA.PriceRank": price_rank,
         "Kidsflix.HA.BatterySoc": f"{soc_num}%" if soc_val is not None else "--",
         "Kidsflix.HA.BatterySocNum": str(soc_num),
         "Kidsflix.HA.BatteryPower": batt_text,

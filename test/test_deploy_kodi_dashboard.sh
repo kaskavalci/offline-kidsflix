@@ -26,4 +26,11 @@ if "$repo_root/tools/deploy-kodi-dashboard" --bogus >/dev/null 2>&1; then
   exit 1
 fi
 
+grep -q 'guisettings.xml' "$repo_root/tools/deploy-kodi-dashboard"
+grep -q 'Settings.GetSettingValue' "$repo_root/tools/deploy-kodi-dashboard"
+if grep -q 'Settings.SetSettingValue' "$repo_root/tools/deploy-kodi-dashboard"; then
+  echo "Unexpected Settings.SetSettingValue in deploy-kodi-dashboard (triggers DialogConfirm)" >&2
+  exit 1
+fi
+
 echo "deploy-kodi-dashboard test passed!"
