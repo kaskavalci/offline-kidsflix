@@ -7,24 +7,35 @@ SKIN_DIR = os.path.abspath(
 )
 
 
+def _expand_element(elem: ET.Element, templates: dict, params: dict | None = None) -> str:
+    """Recursively expand parameterized <include content="..."> calls."""
+    text = ET.tostring(elem, encoding="unicode")
+    if params:
+        for key, val in params.items():
+            text = text.replace(f"$PARAM[{key}]", val)
+    expanded_elem = ET.fromstring(text)
+    chunks = [text]
+    for call in expanded_elem.findall(".//include[@content]"):
+        target = call.attrib["content"]
+        tpl_elem = templates.get(target)
+        if tpl_elem is None:
+            continue
+        call_params = {
+            p.attrib["name"]: p.attrib["value"] for p in call.findall("./param")
+        }
+        chunks.append(_expand_element(tpl_elem, templates, call_params))
+    return "\n".join(chunks)
+
+
 def _expand_home_dashboard(inc_root: ET.Element) -> str:
     """Expand parameterized <include content="..."> calls inside KidsflixHomeDashboard."""
-    templates = {}
-    for inc in inc_root.findall("./include[@name]"):
-        templates[inc.attrib["name"]] = ET.tostring(inc, encoding="unicode")
-
-    dashboard = inc_root.find("./include[@name='KidsflixHomeDashboard']")
+    templates = {
+        inc.attrib["name"]: inc for inc in inc_root.findall("./include[@name]")
+    }
+    dashboard = templates.get("KidsflixHomeDashboard")
     if dashboard is None:
         return ""
-
-    chunks = [ET.tostring(dashboard, encoding="unicode")]
-    for call in dashboard.findall(".//include[@content]"):
-        target = call.attrib["content"]
-        tpl = templates.get(target, "")
-        for param in call.findall("./param"):
-            tpl = tpl.replace(f"$PARAM[{param.attrib['name']}]", param.attrib["value"])
-        chunks.append(tpl)
-    return "\n".join(chunks)
+    return _expand_element(dashboard, templates)
 
 
 class TestSkinXml(unittest.TestCase):
@@ -81,8 +92,11 @@ class TestSkinXml(unittest.TestCase):
             "!String.IsEmpty(Window(weather).Property(Current.OutlookIcon))",
             "!String.IsEmpty(Window(weather).Property(Daily.1.OutlookIcon))",
             "<width>1766</width>",
+            "icons/infodialogs/play.png",
         ):
             self.assertIn(required, expanded_text)
+
+        self.assertNotIn("Kidsflix.Slot.1.Title", expanded_text)
 
         self.assertIsNotNone(inc_root)
 

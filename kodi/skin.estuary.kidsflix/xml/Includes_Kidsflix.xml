@@ -72,130 +72,209 @@
 
 	<include name="KidsflixSlotCard">
 		<control type="group">
-			<width>212</width>
-			<height>335</height>
+			<width>$PARAM[card_w]</width>
+			<height>$PARAM[card_h]</height>
 			<visible>!String.IsEmpty(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State))</visible>
-			<!-- Played Episode Card -->
+			<!-- Played Episode Card (full 16:9 screenshot, no title) -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),played)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
-					<width>212</width>
-					<height>335</height>
+					<width>$PARAM[card_w]</width>
+					<height>$PARAM[card_h]</height>
 					<texture border="15" colordiffuse="EE141E2B">dialogs/dialog-bg-nobo.png</texture>
 				</control>
 				<control type="image">
-					<left>6</left>
-					<top>8</top>
-					<width>200</width>
-					<height>130</height>
-					<aspectratio>keep</aspectratio>
+					<left>4</left>
+					<top>4</top>
+					<width>$PARAM[inner_w]</width>
+					<height>$PARAM[inner_h]</height>
+					<aspectratio>scale</aspectratio>
 					<visible>!String.IsEmpty(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb))</visible>
 					<texture background="true">$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb)]</texture>
 				</control>
 				<control type="image">
-					<left>12</left>
+					<left>14</left>
 					<top>14</top>
-					<width>82</width>
-					<height>28</height>
+					<width>92</width>
+					<height>30</height>
 					<texture colordiffuse="DD12B2E7">colors/grey.png</texture>
 				</control>
 				<control type="label">
-					<left>12</left>
+					<left>14</left>
 					<top>14</top>
-					<width>82</width>
-					<height>28</height>
+					<width>92</width>
+					<height>30</height>
 					<align>center</align>
 					<aligny>center</aligny>
 					<font>font10</font>
 					<textcolor>white</textcolor>
 					<label>PLAYED</label>
 				</control>
-				<control type="label">
-					<left>12</left>
-					<top>152</top>
-					<width>188</width>
-					<height>132</height>
-					<font>font12</font>
-					<textcolor>white</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
-				</control>
-				<control type="label">
-					<left>12</left>
-					<top>298</top>
-					<width>188</width>
-					<height>26</height>
-					<font>font10</font>
-					<textcolor>blue</textcolor>
-					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Time)]</label>
-				</control>
 			</control>
-			<!-- Open Regular Slot -->
+			<!-- Open Regular Slot (same 16:9 size, centered play icon) -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),open)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
-					<width>212</width>
-					<height>335</height>
-					<texture border="15" colordiffuse="88122436">dialogs/dialog-bg-nobo.png</texture>
+					<width>$PARAM[card_w]</width>
+					<height>$PARAM[card_h]</height>
+					<texture border="15" colordiffuse="AA1A334D">dialogs/dialog-bg-nobo.png</texture>
 				</control>
-				<control type="label">
-					<left>16</left>
-					<top>115</top>
-					<width>180</width>
-					<height>48</height>
-					<align>center</align>
-					<font>font30_title</font>
-					<textcolor>blue</textcolor>
-					<label>▶</label>
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>$PARAM[inner_w]</width>
+					<height>$PARAM[inner_h]</height>
+					<texture colordiffuse="2238BDF8">colors/grey.png</texture>
 				</control>
-				<control type="label">
-					<left>16</left>
-					<top>170</top>
-					<width>180</width>
-					<height>60</height>
-					<align>center</align>
-					<font>font13</font>
-					<textcolor>white</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
+				<control type="image">
+					<left>$PARAM[icon_x]</left>
+					<top>$PARAM[icon_y]</top>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="FF38BDF8">icons/infodialogs/play.png</texture>
 				</control>
 			</control>
-			<!-- Bonus Slot -->
+			<!-- Bonus Slot (same 16:9 size, centered amber play icon) -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].State),bonus)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
-					<width>212</width>
-					<height>335</height>
-					<texture border="15" colordiffuse="AA3B280A">dialogs/dialog-bg-nobo.png</texture>
+					<width>$PARAM[card_w]</width>
+					<height>$PARAM[card_h]</height>
+					<texture border="15" colordiffuse="AA4A320A">dialogs/dialog-bg-nobo.png</texture>
+				</control>
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>$PARAM[inner_w]</width>
+					<height>$PARAM[inner_h]</height>
+					<texture colordiffuse="22FBBF24">colors/grey.png</texture>
+				</control>
+				<control type="image">
+					<left>$PARAM[icon_x]</left>
+					<top>$PARAM[icon_y]</top>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="FFFBBF24">icons/infodialogs/play.png</texture>
+				</control>
+				<control type="image">
+					<left>14</left>
+					<top>14</top>
+					<width>92</width>
+					<height>30</height>
+					<texture colordiffuse="DDC67F03">colors/grey.png</texture>
 				</control>
 				<control type="label">
-					<left>16</left>
-					<top>115</top>
-					<width>180</width>
-					<height>48</height>
+					<left>14</left>
+					<top>14</top>
+					<width>92</width>
+					<height>30</height>
 					<align>center</align>
-					<font>font30_title</font>
-					<textcolor>selected</textcolor>
-					<label>★</label>
-				</control>
-				<control type="label">
-					<left>16</left>
-					<top>170</top>
-					<width>180</width>
-					<height>60</height>
-					<align>center</align>
-					<font>font13</font>
-					<textcolor>selected</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Title)]</label>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>white</textcolor>
+					<label>BONUS</label>
 				</control>
 			</control>
+		</control>
+	</include>
+
+	<include name="KidsflixSlotRow">
+		<control type="grouplist">
+			<left>28</left>
+			<top>$PARAM[row_top]</top>
+			<width>1766</width>
+			<height>$PARAM[card_h]</height>
+			<orientation>horizontal</orientation>
+			<itemgap>$PARAM[row_gap]</itemgap>
+			<visible>$PARAM[row_vis]</visible>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="1"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="2"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="3"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="4"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="5"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="6"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="7"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
+			<include content="KidsflixSlotCard">
+				<param name="slot_idx" value="8"/>
+				<param name="card_w" value="$PARAM[card_w]"/>
+				<param name="card_h" value="$PARAM[card_h]"/>
+				<param name="inner_w" value="$PARAM[inner_w]"/>
+				<param name="inner_h" value="$PARAM[inner_h]"/>
+				<param name="icon_size" value="$PARAM[icon_size]"/>
+				<param name="icon_x" value="$PARAM[icon_x]"/>
+				<param name="icon_y" value="$PARAM[icon_y]"/>
+			</include>
 		</control>
 	</include>
 
@@ -644,38 +723,58 @@
 					<label>$INFO[Window(Home).Property(Kidsflix.WindowText)]</label>
 				</control>
 
-				<control type="grouplist">
-					<left>28</left>
-					<top>68</top>
-					<width>1766</width>
-					<height>340</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="1"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="2"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="3"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="4"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="5"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="6"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="7"/>
-					</include>
-					<include content="KidsflixSlotCard">
-						<param name="slot_idx" value="8"/>
-					</include>
-				</control>
+				<!-- 1..3 slots: 572x322 (16:9) -->
+				<include content="KidsflixSlotRow">
+					<param name="row_top" value="72"/>
+					<param name="row_gap" value="25"/>
+					<param name="card_w" value="572"/>
+					<param name="card_h" value="322"/>
+					<param name="inner_w" value="564"/>
+					<param name="inner_h" value="314"/>
+					<param name="icon_size" value="112"/>
+					<param name="icon_x" value="230"/>
+					<param name="icon_y" value="105"/>
+					<param name="row_vis" value="String.IsEqual(Window(Home).Property(Kidsflix.Ready),true) + Integer.IsLessOrEqual(Window(Home).Property(Kidsflix.TotalSlots),3)"/>
+				</include>
+				<!-- 4 slots: 426x240 (16:9) -->
+				<include content="KidsflixSlotRow">
+					<param name="row_top" value="112"/>
+					<param name="row_gap" value="20"/>
+					<param name="card_w" value="426"/>
+					<param name="card_h" value="240"/>
+					<param name="inner_w" value="418"/>
+					<param name="inner_h" value="232"/>
+					<param name="icon_size" value="88"/>
+					<param name="icon_x" value="169"/>
+					<param name="icon_y" value="76"/>
+					<param name="row_vis" value="String.IsEqual(Window(Home).Property(Kidsflix.Ready),true) + Integer.IsEqual(Window(Home).Property(Kidsflix.TotalSlots),4)"/>
+				</include>
+				<!-- 5..6 slots: 280x158 (16:9) -->
+				<include content="KidsflixSlotRow">
+					<param name="row_top" value="152"/>
+					<param name="row_gap" value="17"/>
+					<param name="card_w" value="280"/>
+					<param name="card_h" value="158"/>
+					<param name="inner_w" value="272"/>
+					<param name="inner_h" value="150"/>
+					<param name="icon_size" value="64"/>
+					<param name="icon_x" value="108"/>
+					<param name="icon_y" value="47"/>
+					<param name="row_vis" value="String.IsEqual(Window(Home).Property(Kidsflix.Ready),true) + Integer.IsGreaterOrEqual(Window(Home).Property(Kidsflix.TotalSlots),5) + Integer.IsLessOrEqual(Window(Home).Property(Kidsflix.TotalSlots),6)"/>
+				</include>
+				<!-- 7..8 slots: 212x120 (16:9) -->
+				<include content="KidsflixSlotRow">
+					<param name="row_top" value="170"/>
+					<param name="row_gap" value="10"/>
+					<param name="card_w" value="212"/>
+					<param name="card_h" value="120"/>
+					<param name="inner_w" value="204"/>
+					<param name="inner_h" value="112"/>
+					<param name="icon_size" value="52"/>
+					<param name="icon_x" value="80"/>
+					<param name="icon_y" value="34"/>
+					<param name="row_vis" value="String.IsEqual(Window(Home).Property(Kidsflix.Ready),true) + Integer.IsGreaterOrEqual(Window(Home).Property(Kidsflix.TotalSlots),7)"/>
+				</include>
 
 				<control type="label">
 					<right>28</right>
