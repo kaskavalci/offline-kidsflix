@@ -47,13 +47,34 @@ def _install_kodi_stubs():
 
 
 class TestServiceRuntime(unittest.TestCase):
-    def test_service_loop_publishes_initial_properties_and_player_trigger(self):
+    def _load_service(self):
+        orig_path = sys.path[:]
+        self.addCleanup(lambda: sys.path.__setitem__(slice(None), orig_path))
+
+        sentinel = object()
+        saved_modules = {
+            name: sys.modules.get(name, sentinel)
+            for name in ("xbmc", "xbmcgui", "service")
+        }
+
+        def _restore_modules():
+            for name, mod in saved_modules.items():
+                if mod is sentinel:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = mod
+
+        self.addCleanup(_restore_modules)
+
         props = _install_kodi_stubs()
         if ADDON_DIR not in sys.path:
             sys.path.insert(0, ADDON_DIR)
-        if "service" in sys.modules:
-            del sys.modules["service"]
+        sys.modules.pop("service", None)
         service = importlib.import_module("service")
+        return service, props
+
+    def test_service_loop_publishes_initial_properties_and_player_trigger(self):
+        service, props = self._load_service()
 
         with patch.object(
             service,
@@ -91,12 +112,7 @@ class TestServiceRuntime(unittest.TestCase):
         self.assertEqual(props["Kidsflix.HA.Offline"], "false")
 
     def test_service_preserves_last_good_values_when_poller_fails(self):
-        props = _install_kodi_stubs()
-        if ADDON_DIR not in sys.path:
-            sys.path.insert(0, ADDON_DIR)
-        if "service" in sys.modules:
-            del sys.modules["service"]
-        service = importlib.import_module("service")
+        service, props = self._load_service()
 
         runner = service.KidsflixStatusService()
         runner.last_kidsflix = {"enabled": True, "limit": 2, "used": 0, "bonusPlays": 0, "plays": []}
@@ -107,12 +123,7 @@ class TestServiceRuntime(unittest.TestCase):
         self.assertEqual(props["Kidsflix.Limit"], "2")
 
     def test_service_handles_missing_ha_credentials_and_all_player_events(self):
-        props = _install_kodi_stubs()
-        if ADDON_DIR not in sys.path:
-            sys.path.insert(0, ADDON_DIR)
-        if "service" in sys.modules:
-            del sys.modules["service"]
-        service = importlib.import_module("service")
+        service, props = self._load_service()
 
         runner = service.KidsflixStatusService()
         runner.last_ha = {"sensor.unit_load_cost": {"state": "0.19"}}

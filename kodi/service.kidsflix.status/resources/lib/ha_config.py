@@ -9,7 +9,7 @@ def load_ha_credentials(settings_path: str = DEFAULT_WEATHER_HA_SETTINGS) -> Tup
     tree = ET.parse(settings_path)
     root = tree.getroot()
     values = {}
-    for elem in root.findall("setting"):
+    for elem in root.findall(".//setting"):
         setting_id = elem.attrib.get("id")
         if setting_id in ("ha_server", "ha_key"):
             values[setting_id] = (elem.text or "").strip()

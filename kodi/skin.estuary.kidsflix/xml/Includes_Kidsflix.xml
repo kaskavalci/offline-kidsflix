@@ -91,6 +91,7 @@
 					<width>200</width>
 					<height>130</height>
 					<aspectratio>keep</aspectratio>
+					<visible>!String.IsEmpty(Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb))</visible>
 					<texture background="true">$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb)]</texture>
 				</control>
 				<control type="image">
@@ -605,25 +606,37 @@
 				<control type="label">
 					<left>28</left>
 					<top>18</top>
-					<width>420</width>
+					<width>390</width>
 					<height>36</height>
 					<font>font20_title</font>
 					<textcolor>grey</textcolor>
 					<label>KIDSFLIX DAILY LIMITS</label>
 				</control>
 				<control type="label">
-					<left>460</left>
+					<left>430</left>
 					<top>18</top>
-					<width>620</width>
+					<width>440</width>
 					<height>36</height>
 					<font>font14</font>
 					<textcolor>blue</textcolor>
 					<label>$INFO[Window(Home).Property(Kidsflix.StatusText)]</label>
 				</control>
 				<control type="label">
+					<right>600</right>
+					<top>18</top>
+					<width>320</width>
+					<height>36</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font12</font>
+					<textcolor>red</textcolor>
+					<visible>String.IsEqual(Window(Home).Property(Kidsflix.Offline),true)</visible>
+					<label>KIDSFLIX OFFLINE (CACHED)</label>
+				</control>
+				<control type="label">
 					<right>28</right>
 					<top>18</top>
-					<width>680</width>
+					<width>560</width>
 					<height>36</height>
 					<align>right</align>
 					<font>font14</font>
@@ -633,9 +646,9 @@
 
 				<control type="grouplist">
 					<left>28</left>
-					<top>72</top>
+					<top>68</top>
 					<width>1766</width>
-					<height>345</height>
+					<height>340</height>
 					<orientation>horizontal</orientation>
 					<itemgap>10</itemgap>
 					<include content="KidsflixSlotCard">
@@ -666,9 +679,9 @@
 
 				<control type="label">
 					<right>28</right>
-					<bottom>12</bottom>
+					<bottom>4</bottom>
 					<width>240</width>
-					<height>28</height>
+					<height>26</height>
 					<align>right</align>
 					<font>font12</font>
 					<textcolor>selected</textcolor>

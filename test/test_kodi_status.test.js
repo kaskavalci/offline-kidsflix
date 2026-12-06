@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -40,8 +41,9 @@ test('deriveKodiThumbPath returns empty string when imagePath or kodiPath is mis
   );
 });
 
-test('buildKodiStatusView computes remaining, bonusPlays, totalSlots, and thumbPath', () => {
+test('buildKodiStatusView computes remaining, bonusPlays, totalSlots, and thumbPath', (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kidsflix-status-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
   const manifestPath = path.join(tmpDir, 'manifest.json');
   const configPath = path.join(tmpDir, 'config.json');
   const statePath = path.join(tmpDir, 'state.json');
@@ -134,8 +136,9 @@ test('buildKodiStatusView computes remaining, bonusPlays, totalSlots, and thumbP
   );
 });
 
-test('buildKodiStatusView preserves totalSlots when bonus play has been consumed', () => {
+test('buildKodiStatusView preserves totalSlots when bonus play has been consumed', (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kidsflix-bonus-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
   const manifestPath = path.join(tmpDir, 'manifest.json');
   const configPath = path.join(tmpDir, 'config.json');
   const statePath = path.join(tmpDir, 'state.json');
@@ -172,12 +175,31 @@ test('buildKodiStatusView preserves totalSlots when bonus play has been consumed
   assert.equal(view.totalSlots, 3);
 });
 
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close((err) => (err ? reject(err) : resolve(port)));
+    });
+  });
+}
+
 test('GET /api/kodi-status serves JSON payload over HTTP', async (t) => {
-  const port = 8201;
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kidsflix-http-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+  const port = await getFreePort();
   const script = path.join(__dirname, '..', 'middleware', 'scan-to-play.js');
-  const manifest = path.join(__dirname, '..', 'out', 'local-admin-test', 'manifest.json');
-  const config = path.join(__dirname, '..', 'out', 'local-admin-test', 'config.json');
-  const state = path.join(__dirname, '..', 'out', 'local-admin-test', 'state.json');
+  const manifest = path.join(tmpDir, 'manifest.json');
+  const config = path.join(tmpDir, 'config.json');
+  const state = path.join(tmpDir, 'state.json');
+
+  fs.writeFileSync(manifest, JSON.stringify({ version: 1, items: [] }));
+  fs.writeFileSync(config, JSON.stringify({ enabled: true, dailyLimit: 3, bonusPlays: 0 }));
+  fs.writeFileSync(state, JSON.stringify({ days: {} }));
 
   const proc = spawn(
     'node',
@@ -192,18 +214,46 @@ test('GET /api/kodi-status serves JSON payload over HTTP', async (t) => {
     ],
     { stdio: ['ignore', 'pipe', 'pipe'] }
   );
-  t.after(() => proc.kill('SIGTERM'));
+  t.after(() => {
+    if (proc.exitCode === null) {
+      proc.kill('SIGTERM');
+    }
+  });
 
   await new Promise((resolve, reject) => {
-    let ready = false;
+    let settled = false;
+    let stderr = '';
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error(`Server start timed out. stderr: ${stderr}`));
+      }
+    }, 4000);
+
+    proc.stderr.on('data', (d) => {
+      stderr += d.toString();
+    });
     proc.stdout.on('data', (d) => {
-      if (d.toString().includes('Listening on') && !ready) {
-        ready = true;
+      if (d.toString().includes('Listening on') && !settled) {
+        settled = true;
+        clearTimeout(timer);
         resolve();
       }
     });
-    proc.on('error', reject);
-    setTimeout(() => !ready && reject(new Error('Server start timed out')), 4000);
+    proc.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+    proc.on('exit', (code, signal) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error(`Server exited early (code=${code}, signal=${signal}): ${stderr}`));
+      }
+    });
   });
 
   const res = await fetch(`http://127.0.0.1:${port}/api/kodi-status`);

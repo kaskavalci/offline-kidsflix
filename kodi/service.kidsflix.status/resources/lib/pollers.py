@@ -29,7 +29,10 @@ def fetch_kidsflix_status(
 ) -> dict:
     """Fetch today's Kidsflix quota and played episodes from local middleware."""
     url = f"{base_url.rstrip('/')}/api/kodi-status"
-    return _get_json(url, {"Accept": "application/json"}, timeout)
+    payload = _get_json(url, {"Accept": "application/json"}, timeout)
+    if not isinstance(payload, dict):
+        raise ValueError(f"Expected JSON object from {url}, got {type(payload).__name__}")
+    return payload
 
 
 def fetch_ha_states(
@@ -49,6 +52,8 @@ def fetch_ha_states(
         },
         timeout,
     )
+    if not isinstance(payload, list):
+        raise ValueError(f"Expected JSON list from {url}, got {type(payload).__name__}")
     return {
         item["entity_id"]: item
         for item in payload

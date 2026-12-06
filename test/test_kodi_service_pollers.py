@@ -106,6 +106,73 @@ class TestHaConfigAndPollers(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_load_ha_credentials_supports_grouped_settings_xml(self):
+        xml = """<settings version="2">
+            <section id="addon">
+                <category id="connection">
+                    <group id="ha">
+                        <setting id="ha_server">http://192.168.0.75:8123/</setting>
+                        <setting id="ha_key">grouped-secret</setting>
+                    </group>
+                </category>
+            </section>
+        </settings>"""
+        with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False) as fp:
+            fp.write(xml)
+            path = fp.name
+        try:
+            server, key = load_ha_credentials(path)
+            self.assertEqual(server, "http://192.168.0.75:8123")
+            self.assertEqual(key, "grouped-secret")
+        finally:
+            os.unlink(path)
+
+    def _serve_single_json(self, body_bytes: bytes):
+        class _SingleHandler(BaseHTTPRequestHandler):
+            def do_GET(self_inner):
+                self_inner.send_response(200)
+                self_inner.send_header("Content-Type", "application/json")
+                self_inner.end_headers()
+                self_inner.wfile.write(body_bytes)
+
+            def log_message(self_inner, format, *args):
+                return
+
+        server = HTTPServer(("127.0.0.1", 0), _SingleHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return server
+
+    def test_fetch_kidsflix_status_raises_value_error_on_non_dict_json(self):
+        for payload in (None, ["unexpected"]):
+            with self.subTest(payload=payload):
+                server = self._serve_single_json(json.dumps(payload).encode("utf-8"))
+                try:
+                    with self.assertRaises(ValueError):
+                        fetch_kidsflix_status(
+                            f"http://127.0.0.1:{server.server_address[1]}",
+                            timeout=2.0,
+                        )
+                finally:
+                    server.shutdown()
+                    server.server_close()
+
+    def test_fetch_ha_states_raises_value_error_on_non_list_json(self):
+        for payload in (None, {"message": "error"}):
+            with self.subTest(payload=payload):
+                server = self._serve_single_json(json.dumps(payload).encode("utf-8"))
+                try:
+                    with self.assertRaises(ValueError):
+                        fetch_ha_states(
+                            f"http://127.0.0.1:{server.server_address[1]}",
+                            "test-token-123",
+                            entity_ids=HA_ENTITY_IDS,
+                            timeout=2.0,
+                        )
+                finally:
+                    server.shutdown()
+                    server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
