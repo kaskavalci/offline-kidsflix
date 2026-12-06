@@ -87,10 +87,10 @@
 				</control>
 				<control type="image">
 					<left>6</left>
-					<top>6</top>
+					<top>8</top>
 					<width>200</width>
-					<height>220</height>
-					<aspectratio>scale</aspectratio>
+					<height>200</height>
+					<aspectratio>keep</aspectratio>
 					<texture background="true">$INFO[Window(Home).Property(Kidsflix.Slot.$PARAM[slot_idx].Thumb)]</texture>
 				</control>
 				<control type="image">
@@ -113,9 +113,9 @@
 				</control>
 				<control type="label">
 					<left>12</left>
-					<top>234</top>
+					<top>216</top>
 					<width>188</width>
-					<height>62</height>
+					<height>78</height>
 					<font>font12</font>
 					<textcolor>white</textcolor>
 					<wrapmultiline>true</wrapmultiline>
@@ -123,7 +123,7 @@
 				</control>
 				<control type="label">
 					<left>12</left>
-					<top>298</top>
+					<top>300</top>
 					<width>188</width>
 					<height>26</height>
 					<font>font10</font>
@@ -223,30 +223,19 @@
 				<control type="label">
 					<left>0</left>
 					<top>6</top>
-					<width>480</width>
+					<width>340</width>
 					<height>48</height>
 					<font>font30_title</font>
 					<textcolor>white</textcolor>
 					<label>Kodi / [COLOR FF12B2E7]Kidsflix[/COLOR]</label>
 				</control>
-				<control type="label">
-					<right>630</right>
-					<top>6</top>
-					<width>200</width>
-					<height>48</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<font>font_clock</font>
-					<textcolor>white</textcolor>
-					<label>$INFO[System.Time]</label>
-				</control>
 				<control type="grouplist" id="9100">
-					<right>0</right>
+					<left>360</left>
 					<top>8</top>
 					<width>600</width>
 					<height>50</height>
 					<orientation>horizontal</orientation>
-					<align>right</align>
+					<align>left</align>
 					<itemgap>10</itemgap>
 					<include content="KidsflixNavButton">
 						<param name="button_id" value="9101"/>
@@ -272,6 +261,18 @@
 						<param name="label" value="Power"/>
 						<param name="onclick" value="ActivateWindow(ShutdownMenu)"/>
 					</include>
+				</control>
+				<control type="label">
+					<right>0</right>
+					<top>6</top>
+					<width>200</width>
+					<height>48</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font_clock</font>
+					<textcolor>white</textcolor>
+					<visible>!Window.IsVisible(extendedprogressdialog)</visible>
+					<label>$INFO[System.Time]</label>
 				</control>
 			</control>
 
@@ -318,21 +319,24 @@
 				</control>
 				<control type="label">
 					<left>156</left>
-					<top>66</top>
-					<width>300</width>
-					<height>68</height>
+					<top>64</top>
+					<width>190</width>
+					<height>112</height>
+					<aligny>center</aligny>
 					<font>WeatherTemp</font>
 					<textcolor>white</textcolor>
 					<label>$INFO[Weather.Temperature]</label>
 				</control>
 				<control type="label">
-					<left>156</left>
-					<top>136</top>
-					<width>480</width>
-					<height>36</height>
+					<left>356</left>
+					<top>76</top>
+					<width>300</width>
+					<height>88</height>
+					<aligny>center</aligny>
 					<font>font14</font>
 					<textcolor>white</textcolor>
-					<label>$INFO[Weather.Conditions] · Feels $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits]</label>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$INFO[Weather.Conditions][CR][COLOR FFA0A0A0]Feels $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][/COLOR]</label>
 				</control>
 				<control type="grouplist">
 					<left>25</left>
@@ -471,8 +475,8 @@
 						<top>58</top>
 						<width>340</width>
 						<height>14</height>
-						<texturebg>dialogs/extendedprogress/loading-back.png</texturebg>
-						<midtexture>dialogs/extendedprogress/loading.png</midtexture>
+						<texturebg colordiffuse="33FFFFFF">colors/grey.png</texturebg>
+						<midtexture colordiffuse="FF12B2E7">colors/grey.png</midtexture>
 						<info>Window(Home).Property(Kidsflix.HA.BatterySocNum)</info>
 					</control>
 					<control type="label">
