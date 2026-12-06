@@ -19,4 +19,11 @@ if echo "$output_no_restart" | grep -q "Would activate skin.estuary.kidsflix and
 fi
 
 "$repo_root/tools/deploy-kodi-dashboard" --help | grep -q "Usage: tools/deploy-kodi-dashboard"
+"$repo_root/tools/deploy-kodi-dashboard" -h | grep -q "Usage: tools/deploy-kodi-dashboard"
+
+if "$repo_root/tools/deploy-kodi-dashboard" --bogus >/dev/null 2>&1; then
+  echo "Expected non-zero exit on unknown option --bogus" >&2
+  exit 1
+fi
+
 echo "deploy-kodi-dashboard test passed!"

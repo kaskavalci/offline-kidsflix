@@ -38,6 +38,26 @@ for arg in "$@"; do
   esac
 done
 
+sh_quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+kodi_rpc() {
+  payload="$1"
+  auth_quoted="$(sh_quote "$kodi_user:$kodi_pass")"
+  payload_quoted="$(sh_quote "$payload")"
+  resp="$("$repo_root/tools/agent-ssh" "curl -fsS -u $auth_quoted -H 'Content-Type: application/json' -d $payload_quoted http://127.0.0.1:8080/jsonrpc")"
+  printf '%s\n' "$resp"
+  if printf '%s\n' "$resp" | grep -q '"error"'; then
+    printf 'Kodi JSON-RPC error: %s\n' "$resp" >&2
+    return 1
+  fi
+  if ! printf '%s\n' "$resp" | grep -q '"result"'; then
+    printf 'Kodi JSON-RPC unexpected response (missing result): %s\n' "$resp" >&2
+    return 1
+  fi
+}
+
 if [ "$dry_run" -eq 1 ]; then
   echo "[DRY RUN] Deploying Kodi dashboard to $host:$addons_dir"
   echo "Would sync: kodi/service.kidsflix.status -> $service_target"
@@ -60,14 +80,18 @@ echo "Cloning Estuary and overlaying skin.estuary.kidsflix..."
 scp "$repo_root/kodi/skin.estuary.kidsflix/addon.xml" "$host:$skin_target/addon.xml"
 scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Home.xml" "$host:$skin_target/xml/Home.xml"
 scp "$repo_root/kodi/skin.estuary.kidsflix/xml/Includes_Kidsflix.xml" "$host:$skin_target/xml/Includes_Kidsflix.xml"
-"$repo_root/tools/agent-ssh" "grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml' || sed -i 's|<include file=\"Includes_Home.xml\" />|<include file=\"Includes_Home.xml\" />\n\t<include file=\"Includes_Kidsflix.xml\" />|' '$skin_target/xml/Includes.xml'"
+"$repo_root/tools/agent-ssh" "if ! grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'; then awk '{ print; if (!inserted && index(\$0, \"<include file=\\\"Includes_Home.xml\\\"\")) { print \"\t<include file=\\\"Includes_Kidsflix.xml\\\" />\"; inserted=1 } }' '$skin_target/xml/Includes.xml' > '$skin_target/xml/Includes.xml.tmp' && mv '$skin_target/xml/Includes.xml.tmp' '$skin_target/xml/Includes.xml' || exit 1; fi && grep -q 'Includes_Kidsflix.xml' '$skin_target/xml/Includes.xml'"
 
 if [ "$restart_kodi" -eq 1 ]; then
-  echo "Enabling addons, setting active skin, and restarting Kodi..."
-  "$repo_root/tools/agent-ssh" "systemctl restart kodi && sleep 6"
-  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"Addons.SetAddonEnabled\",\"params\":{\"addonid\":\"service.kidsflix.status\",\"enabled\":true}}' http://127.0.0.1:8080/jsonrpc"
-  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"Addons.SetAddonEnabled\",\"params\":{\"addonid\":\"skin.estuary.kidsflix\",\"enabled\":true}}' http://127.0.0.1:8080/jsonrpc"
-  "$repo_root/tools/agent-ssh" "curl -fsS -u '$kodi_user:$kodi_pass' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"Settings.SetSettingValue\",\"params\":{\"setting\":\"lookandfeel.skin\",\"value\":\"skin.estuary.kidsflix\"}}' http://127.0.0.1:8080/jsonrpc"
+  echo "Restarting Kodi and waiting for JSON-RPC..."
+  auth_quoted="$(sh_quote "$kodi_user:$kodi_pass")"
+  ping_payload_quoted="$(sh_quote '{"jsonrpc":"2.0","id":0,"method":"JSONRPC.Ping"}')"
+  "$repo_root/tools/agent-ssh" "systemctl restart kodi && { i=0; while [ \"\$i\" -lt 20 ]; do if curl -fsS -u $auth_quoted -H 'Content-Type: application/json' -d $ping_payload_quoted http://127.0.0.1:8080/jsonrpc 2>/dev/null | grep -q '\"result\"'; then exit 0; fi; i=\$((i + 1)); sleep 1; done; echo 'Timed out waiting for Kodi JSON-RPC' >&2; exit 1; }"
+
+  echo "Enabling addons and setting active skin..."
+  kodi_rpc '{"jsonrpc":"2.0","id":1,"method":"Addons.SetAddonEnabled","params":{"addonid":"service.kidsflix.status","enabled":true}}'
+  kodi_rpc '{"jsonrpc":"2.0","id":2,"method":"Addons.SetAddonEnabled","params":{"addonid":"skin.estuary.kidsflix","enabled":true}}'
+  kodi_rpc '{"jsonrpc":"2.0","id":3,"method":"Settings.SetSettingValue","params":{"setting":"lookandfeel.skin","value":"skin.estuary.kidsflix"}}'
 fi
 
 echo "Kodi dashboard deployment complete."

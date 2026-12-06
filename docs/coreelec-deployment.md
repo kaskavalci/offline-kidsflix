@@ -391,7 +391,7 @@ tools/deploy-kodi-dashboard
 This installs:
 
 - `/storage/.kodi/addons/service.kidsflix.status/` — polls `http://127.0.0.1:8099/api/kodi-status` and Home Assistant `/api/states` (reading `ha_server` and `ha_key` from `/storage/.kodi/userdata/addon_data/weather.ha/settings.xml`).
-- `/storage/.kodi/addons/skin.estuary.kidsflix/` — cloned from `/usr/share/kodi/addons/skin.estuary` with `Home.xml` and `Includes_Kidsflix.xml` overlaid on top.
+- `/storage/.kodi/addons/skin.estuary.kidsflix/` — cloned from `/usr/share/kodi/addons/skin.estuary` with `addon.xml`, `xml/Home.xml`, and `xml/Includes_Kidsflix.xml` overlaid on top, and `xml/Includes.xml` patched to include `Includes_Kidsflix.xml`.
 
 ## Related
 
